@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Personal SWOT | Aruma</title>
+<style>
+  :root {
+    color-scheme: light;
+    --aqua: #2abcb2;
+    --teal: #007978;
+    --orange: #f16528;
+    --amber: #f5821f;
+    --sunflower: #fec10d;
+    --ink: #172321;
+    --quiet: #465652;
+    --line: #d2dbd8;
+    --paper: #fff;
+    --surface: #f5f7f6;
+    --heading: 'Hurme Geometric Sans 3', 'Century Gothic', Arial, sans-serif;
+    --body: 'Century Gothic', Arial, sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--surface); color: var(--ink); font: 16px/1.5 var(--body); }
+  button, textarea { font: inherit; }
+  button { cursor: pointer; }
+  button:disabled { cursor: default; }
+  :focus-visible { outline: 3px solid #005f5e; outline-offset: 4px; }
+  [hidden] { display: none !important; }
+  .wrap { width: min(1100px, calc(100% - 64px)); margin-inline: auto; }
+  .masthead { background: var(--teal); color: white; }
+  .masthead .wrap { display: flex; align-items: center; gap: 24px; min-height: 62px; }
+  .logo { display: block; width: 98px; height: auto; }
+  .programme { padding-left: 24px; border-left: 1px solid #ffffff70; font-weight: 700; font-size: .86rem; }
+  .hero { overflow: hidden; background: var(--aqua); border-bottom: 4px solid var(--teal); }
+  .hero .wrap { position: relative; padding-block: 30px 32px; isolation: isolate; }
+  .hero h1 { margin: 0; font: 700 clamp(2.3rem, 5vw, 4.1rem)/1.03 var(--heading); letter-spacing: -.043em; }
+  .hero p { max-width: 510px; margin: 12px 0 0; }
+  .hero-art { position: absolute; inset: 0 0 0 auto; width: 37%; height: 100%; z-index: -1; }
+  .hero-art::before { content: ''; position: absolute; width: 242px; height: 242px; top: -97px; right: 16px; border: 24px solid var(--teal); border-top-color: transparent; border-radius: 50%; transform: rotate(-36deg); }
+  .hero-art::after { content: ''; position: absolute; width: 27px; height: 27px; bottom: 26px; right: 18px; border-radius: 50%; background: var(--sunflower); }
+  main.wrap { display: grid; grid-template-columns: 216px minmax(0, 1fr); gap: 28px; align-items: start; margin-block: 34px 42px; }
+  .progress { padding: 14px 0; }
+  .progress ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
+  .step { display: flex; align-items: center; width: 100%; min-height: 48px; text-align: left; padding: 7px 10px; gap: 10px; border: 1px solid transparent; border-radius: 7px; color: var(--quiet); background: transparent; font-size: .9rem; }
+  .step:not(:disabled):hover { background: #e8efed; }
+  .step[aria-current='step'] { background: white; border-color: #c8dbd7; box-shadow: inset 4px 0 var(--aqua); color: var(--ink); font-weight: 700; }
+  .step-index { flex: 0 0 27px; display: grid; place-items: center; height: 27px; border: 1px solid #bdccc7; border-radius: 50%; font: 700 .77rem/1 Arial, sans-serif; }
+  .step[aria-current='step'] .step-index { background: var(--teal); border-color: var(--teal); color: white; }
+  .step.completed:not([aria-current]) .step-index { color: var(--teal); border-color: var(--teal); }
+  .step-group { padding-top: 11px; margin-top: 9px; border-top: 1px solid var(--line); }
+  .private { margin: 22px 10px 0; color: var(--quiet); font-size: .82rem; }
+  .workspace { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 7px 22px #163b2b0a; min-width: 0; }
+  .workspace-inner { padding: clamp(22px, 4vw, 40px); }
+  .step-meta { display: flex; gap: 12px; align-items: center; margin-bottom: 16px; }
+  .step-meta p { margin: 0; font: 700 .79rem/1 var(--body); color: var(--quiet); white-space: nowrap; }
+  .track { flex: 1; height: 5px; border-radius: 7px; background: #e6e7e8; overflow: hidden; }
+  .track span { display: block; height: 100%; background: var(--teal); }
+  h2, h3 { font-family: var(--heading); line-height: 1.2; }
+  h2 { font-size: clamp(1.85rem, 4vw, 3rem); margin: 0; letter-spacing: -.035em; }
+  h2:focus { outline: none; }
+  .prompt { margin: 8px 0 0; font-weight: 700; font-size: clamp(1.02rem, 2vw, 1.22rem); }
+  .intro { margin: 7px 0 0; color: var(--quiet); }
+  .example { margin: 20px 0 23px; padding: 11px 14px; border: 1px solid var(--line); border-left: 4px solid var(--accent, var(--aqua)); border-radius: 5px; background: var(--surface); font-size: .91rem; }
+  .example summary { display: inline list-item; list-style-position: inside; cursor: pointer; font-weight: 700; }
+  .example p { margin: 6px 0 1px; }
+  .swot-notes dl { margin: 9px 0 1px; }
+  .swot-notes dt { font-weight: 700; margin-top: 9px; }
+  .swot-notes dd { white-space: pre-wrap; overflow-wrap: anywhere; margin: 2px 0 0; }
+  fieldset { min-width: 0; border: 0; padding: 0; margin: 24px 0 0; }
+  .field + .field { margin-top: 21px; }
+  label { display: block; margin-bottom: 4px; font-weight: 700; }
+  .hint { margin: 0 0 8px; color: var(--quiet); font-size: .88rem; }
+  textarea { display: block; width: 100%; min-height: 116px; padding: 10px 12px; border: 1px solid #869b94; border-radius: 7px; color: var(--ink); background: white; resize: vertical; }
+  textarea[aria-invalid='true'] { border: 2px solid #a13917; }
+  .error { color: #9a3517; margin: 7px 0 0; font-size: .88rem; font-weight: 700; }
+  .actions { border-top: 1px solid var(--line); padding: 16px clamp(22px, 4vw, 40px); display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+  .button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px; padding: 8px 18px; border: 1px solid transparent; border-radius: 6px; font-weight: 700; }
+  .back { background: white; color: var(--teal); border-color: #9cb6b1; }
+  .back:hover, .edit:hover { background: #edf5f3; }
+  .next { margin-left: auto; background: var(--teal); color: white; }
+  .next:hover { background: #006563; }
+  .next:disabled { opacity: .7; }
+  .review-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 20px 0 24px; }
+  .review-card { border: 1px solid var(--line); border-top: 4px solid var(--accent); border-radius: 7px; padding: 14px; min-width: 0; }
+  .review-card header, .review-plan header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .review-card h3, .review-plan h3 { margin: 0; }
+  .review-card p, .review-plan dd { white-space: pre-wrap; overflow-wrap: anywhere; margin: 8px 0 0; }
+  .edit { background: transparent; color: var(--teal); border: 0; padding: 6px 9px; border-radius: 5px; font-size: .85rem; font-weight: 700; }
+  .review-plan { padding: 16px; border-radius: 7px; border: 1px solid var(--line); border-left: 4px solid var(--teal); }
+  .review-plan dl { margin: 12px 0 0; }
+  .review-plan dt { font-weight: 700; margin-top: 14px; }
+  .review-plan dd { margin-top: 3px; }
+  .status:not(:empty) { margin: 0; padding: 0 clamp(22px, 4vw, 40px) 16px; font-size: .9rem; }
+  .status.failed { color: #9a3517; }
+  @media (max-width: 840px) {
+    .hero-art { right: -48px; opacity: .65; }
+    main.wrap { grid-template-columns: 170px minmax(0, 1fr); gap: 17px; }
+  }
+  @media (max-width: 690px) {
+    .wrap { width: calc(100% - 32px); }
+    .masthead .wrap { gap: 15px; }
+    .programme { padding-left: 15px; }
+    .hero .wrap { padding-block: 23px; }
+    .hero p { max-width: 410px; }
+    .hero-art { display: none; }
+    main.wrap { display: flex; flex-direction: column; gap: 12px; margin-block: 16px 28px; }
+    .progress { padding: 0; order: 1; }
+    .progress nav { display: none; }
+    .private { margin: 0; }
+    .workspace { width: 100%; }
+  }
+  @media (max-width: 475px) { .review-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="wrap">
+    <img class="logo" id="aruma-logo" src="data:image/png;base64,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" alt="Aruma" width="98" height="19">
+    <span class="programme">Leadership Uplift</span>
+  </div>
+</header>
+<section class="hero" aria-labelledby="activity-heading">
+  <div class="wrap">
+    <div class="hero-art" aria-hidden="true"></div>
+    <h1 id="activity-heading">personal SWOT</h1>
+    <p>Think about one part of your role. Reflect on what helps, what gets in the way and what you want to do next.</p>
+  </div>
+</section>
+<main class="wrap">
+  <aside class="progress" aria-label="Activity progress">
+    <nav aria-label="Activity steps"><ol id="steps"></ol></nav>
+    <p class="private">Your answers stay in this tab. Download your PDF before closing it.</p>
+  </aside>
+  <article class="workspace" aria-labelledby="step-heading">
+    <form id="activity" novalidate>
+      <div class="workspace-inner">
+        <div class="step-meta">
+          <p id="step-count"></p>
+          <div class="track" aria-hidden="true"><span id="progress-fill"></span></div>
+        </div>
+        <div id="step-content"></div>
+      </div>
+      <div class="actions">
+        <button class="button back" id="back" type="button"><span aria-hidden="true">←</span> Back</button>
+        <button class="button next" id="next" type="submit"></button>
+      </div>
+      <p class="status" id="status" role="status"></p>
+    </form>
+  </article>
+</main>
+<noscript><p class="wrap">Enable JavaScript in your browser to complete the activity and download your PDF.</p></noscript>
+<script>
+  'use strict';
+  const quadrants = [
+    { key: 'strengths', title: 'Strengths', colour: '#2abcb2',
+      question: 'What do you do well that you can build on?',
+      intro: 'Think about skills, habits or experience you already bring to this part of your role.',
+      example: 'I ask good follow-up questions in one-on-ones, which helps my team bring up problems early.' },
+    { key: 'weaknesses', title: 'Weaknesses', colour: '#fec10d',
+      question: 'What could you get better at?',
+      intro: 'Think about something within your influence, such as a skill you need to practise or a habit you want to change.',
+      example: 'I jump in to solve problems too quickly, so my team gets fewer chances to make decisions.' },
+    { key: 'opportunities', title: 'Opportunities', colour: '#2abcb2',
+      question: 'What around you could help you grow?',
+      intro: 'Think about people, projects or resources that could give you a chance to learn or practise.',
+      example: 'A peer leader has offered to let me observe how they coach team members through decisions.' },
+    { key: 'threats', title: 'Threats', colour: '#f16528',
+      question: 'What outside your control could get in the way?',
+      intro: 'Think about pressures such as competing priorities, team changes or limited time and resources.',
+      example: 'A period of short staffing could cut into the time I have available for one-on-ones.' }
+  ];
+  const plan = [
+    { key: 'priority', label: 'What will you focus on?', hint: 'Pick one thing from your SWOT that would make a difference in your role.', rows: 2, error: 'Choose one priority from your SWOT.' },
+    { key: 'action', label: 'How will you work on it?', hint: 'Describe a first step, when you’ll take it and who or what could help.', rows: 3, error: 'Write one action you can take.' },
+    { key: 'habit', label: 'How will you keep this up?', hint: 'Name a routine or check-in that will help you stick with it and see what’s changing.', rows: 3, error: 'Write how you’ll keep the action going.' }
+  ];
+  const steps = [...quadrants.map(q => q.title), 'Action plan', 'Review and download'];
+  const planIndex = quadrants.length;
+  const reviewIndex = steps.length - 1;
+  const form = document.querySelector('#activity');
+  const content = document.querySelector('#step-content');
+  const stepsNav = document.querySelector('#steps');
+  const back = document.querySelector('#back');
+  const next = document.querySelector('#next');
+  const status = document.querySelector('#status');
+  const logo = document.querySelector('#aruma-logo');
+  const answers = Object.fromEntries([...quadrants, ...plan].map(item => [item.key, '']));
+  let current = 0;
+  let furthest = 0;
+  let returnToReview = false;
+
+  function node(tag, className, value) {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (value !== undefined) el.textContent = value;
+    return el;
+  }
+
+  function addField(parent, {key, label, hint, error, rows}) {
+    const field = node('div', 'field');
+    const caption = node('label', '', label);
+    caption.htmlFor = key;
+    const description = node('p', 'hint', hint);
+    description.id = `${key}-hint`;
+    const input = node('textarea');
+    input.id = input.name = key;
+    input.rows = rows;
+    input.required = true;
+    input.value = answers[key];
+    input.setAttribute('aria-describedby', description.id);
+    const notice = node('p', 'error', error);
+    notice.id = `${key}-error`;
+    notice.hidden = true;
+    input.addEventListener('input', () => {
+      answers[key] = input.value;
+      if (input.value.trim()) {
+        input.removeAttribute('aria-invalid');
+        input.setAttribute('aria-describedby', description.id);
+        notice.hidden = true;
+      }
+    });
+    field.append(caption, description, input, notice);
+    parent.append(field);
+  }
+
+  function validate() {
+    let firstInvalid;
+    for (const input of content.querySelectorAll('textarea')) {
+      if (answers[input.id].trim()) continue;
+      input.setAttribute('aria-invalid', 'true');
+      input.setAttribute('aria-describedby', `${input.id}-hint ${input.id}-error`);
+      document.getElementById(`${input.id}-error`).hidden = false;
+      firstInvalid ??= input;
+    }
+    firstInvalid?.focus();
+    return !firstInvalid;
+  }
+
+  function complete(index) {
+    if (index < planIndex) return Boolean(answers[quadrants[index].key].trim());
+    if (index === planIndex) return plan.every(field => answers[field.key].trim());
+    return false;
+  }
+
+  function goTo(index, fromReview = false) {
+    if ((index > current || returnToReview) && !validate()) return;
+    const missing = steps.findIndex((_, step) => !complete(step));
+    if (index > current && index > missing) {
+      current = missing;
+      returnToReview = false;
+      render(true);
+      validate();
+      return;
+    }
+    current = index;
+    furthest = Math.max(furthest, index);
+    returnToReview = fromReview;
+    render(true);
+  }
+
+  function renderNav() {
+    stepsNav.replaceChildren(...steps.map((title, index) => {
+      const item = node('li', index === planIndex ? 'step-group' : '');
+      const done = complete(index);
+      const button = node('button', done ? 'step completed' : 'step');
+      button.type = 'button';
+      button.disabled = index > furthest || (returnToReview && index !== current && index !== reviewIndex);
+      if (index === current) button.setAttribute('aria-current', 'step');
+      if (done && index !== current) button.setAttribute('aria-label', `${title}, completed`);
+      const marker = node('span', 'step-index', done && index !== current ? '✓' : String(index + 1));
+      marker.setAttribute('aria-hidden', 'true');
+      button.append(marker, document.createTextNode(title));
+      button.addEventListener('click', () => {
+        if (index !== current) goTo(index);
+      });
+      item.append(button);
+      return item;
+    }));
+  }
+
+  function showReview() {
+    content.append(node('p', 'intro', 'Check your responses, then download your SWOT and action plan.'));
+    const grid = node('div', 'review-grid');
+    function editButton(index, name) {
+      const edit = node('button', 'edit', 'Edit');
+      edit.type = 'button';
+      edit.setAttribute('aria-label', `Edit ${name}`);
+      edit.addEventListener('click', () => goTo(index, true));
+      return edit;
+    }
+    quadrants.forEach((item, index) => {
+      const card = node('section', 'review-card');
+      card.style.setProperty('--accent', item.colour);
+      const heading = node('header');
+      heading.append(node('h3', '', item.title), editButton(index, item.title));
+      card.append(heading, node('p', '', answers[item.key].trim()));
+      grid.append(card);
+    });
+    const action = node('section', 'review-plan');
+    const heading = node('header');
+    heading.append(node('h3', '', 'Action plan'), editButton(planIndex, 'action plan'));
+    const details = node('dl');
+    for (const {label, key} of plan) details.append(node('dt', '', label), node('dd', '', answers[key].trim()));
+    action.append(heading, details);
+    content.append(grid, action);
+  }
+
+  function render(moveFocus = false) {
+    renderNav();
+    const quadrant = quadrants[current];
+    document.querySelector('#step-count').textContent = `Step ${current + 1} of ${steps.length}`;
+    document.querySelector('#progress-fill').style.width = `${(current + 1) / steps.length * 100}%`;
+    status.textContent = '';
+    status.classList.remove('failed');
+    const heading = node('h2', '', steps[current]);
+    heading.id = 'step-heading';
+    heading.tabIndex = -1;
+    content.replaceChildren(heading);
+    if (quadrant) {
+      content.append(node('p', 'prompt', quadrant.question), node('p', 'intro', quadrant.intro));
+      const example = node('details', 'example');
+      example.style.setProperty('--accent', quadrant.colour);
+      example.append(node('summary', '', 'See an example'), node('p', '', quadrant.example));
+      content.append(example);
+      addField(content, {key: quadrant.key, label: `Your ${quadrant.key}`, hint: 'Write one or more short points. Be as specific as you can.', rows: 5, error: 'Write at least one point to continue.'});
+    } else if (current === planIndex) {
+      content.append(node('p', 'intro', 'Look back at your SWOT and turn one priority into a commitment you can act on.'));
+      const notes = node('details', 'example swot-notes');
+      const recent = node('dl');
+      for (const {title, key} of quadrants) recent.append(node('dt', '', title), node('dd', '', answers[key].trim()));
+      notes.append(node('summary', '', 'See your SWOT'), recent);
+      content.append(notes);
+      const fields = node('fieldset');
+      fields.setAttribute('aria-label', 'Your action plan');
+      for (const field of plan) addField(fields, field);
+      content.append(fields);
+    } else {
+      showReview();
+    }
+    back.hidden = current === 0 || returnToReview;
+    next.textContent = current === reviewIndex ? 'Download PDF' : returnToReview ? 'Back to review' : 'Continue';
+    if (moveFocus) {
+      heading.focus({preventScroll: true});
+      const top = heading.getBoundingClientRect().top;
+      if (top < 16 || top > window.innerHeight - 80) form.scrollIntoView({block: 'start'});
+    }
+  }
+
+  back.addEventListener('click', () => goTo(current - 1));
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (current !== reviewIndex) {
+      goTo(returnToReview ? reviewIndex : current + 1);
+      return;
+    }
+    next.disabled = true;
+    status.classList.remove('failed');
+    status.textContent = 'Preparing your PDF…';
+    try {
+      const url = URL.createObjectURL(await buildPdf());
+      const download = node('a');
+      download.href = url;
+      download.download = 'Aruma-Personal-SWOT.pdf';
+      document.body.append(download);
+      download.click();
+      download.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      status.textContent = 'Your PDF is ready. Check your browser downloads.';
+    } catch (error) {
+      console.error(error);
+      status.classList.add('failed');
+      status.textContent = 'The PDF couldn’t be created. Your responses are still here. Please try again.';
+    } finally {
+      next.disabled = false;
+    }
+  });
+
+  // Build an offline A4 PDF. Use native text for WinAnsi and preserve other
+  // scripts with browser-shaped glyphs and their original Unicode text.
+  const winAnsi = new Map(Array.from('€\u0000‚ƒ„…†‡ˆ‰Š‹Œ\u0000Ž\u0000\u0000‘’“”•–—˜™š›œ\u0000žŸ', (char, index) => [char, 128 + index]));
+  winAnsi.delete('\u0000');
+  function winAnsiHex(value) {
+    let hex = '';
+    for (const char of value) {
+      const code = char.codePointAt(0);
+      const byte = code >= 32 && code <= 126 || code >= 160 && code <= 255 ? code : winAnsi.get(char);
+      if (byte === undefined) return null;
+      hex += byte.toString(16).padStart(2, '0');
+    }
+    return hex;
+  }
+
+  function unicodeHex(value) {
+    let hex = 'FEFF';
+    for (let i = 0; i < value.length; i++) hex += value.charCodeAt(i).toString(16).padStart(4, '0');
+    return hex;
+  }
+
+  function jpegBytes(canvas) {
+    const data = atob(canvas.toDataURL('image/jpeg', .94).split(',')[1]);
+    return Uint8Array.from(data, char => char.charCodeAt(0));
+  }
+
+  class Pdf {
+    constructor() { this.objects = [null]; }
+    add(...data) { return this.objects.push(data) - 1; }
+    stream(bytes, options = '') {
+      return this.add(`<< /Length ${bytes.length} ${options} >>\nstream\n`, bytes, '\nendstream');
+    }
+    image(canvas) {
+      return this.stream(jpegBytes(canvas), `/Type /XObject /Subtype /Image /Width ${canvas.width} /Height ${canvas.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode`);
+    }
+    blob(root) {
+      const encoder = new TextEncoder();
+      const parts = [];
+      const offsets = [0];
+      let length = 0;
+      function append(part) {
+        const bytes = typeof part === 'string' ? encoder.encode(part) : part;
+        parts.push(bytes);
+        length += bytes.byteLength;
+      }
+      append('%PDF-1.5\n');
+      for (let i = 1; i < this.objects.length; i++) {
+        offsets.push(length);
+        append(`${i} 0 obj\n`);
+        this.objects[i].forEach(append);
+        append('\nendobj\n');
+      }
+      const index = length;
+      append(`xref\n0 ${offsets.length}\n0000000000 65535 f \n`);
+      for (const offset of offsets.slice(1)) append(`${String(offset).padStart(10, '0')} 00000 n \n`);
+      append(`trailer\n<< /Size ${offsets.length} /Root ${root} 0 R >>\nstartxref\n${index}\n%%EOF\n`);
+      return new Blob(parts, {type: 'application/pdf'});
+    }
+  }
+
+  async function buildPdf() {
+    const pdf = new Pdf();
+    const root = pdf.add();
+    const pageTree = pdf.add();
+    const fonts = ['Helvetica', 'Helvetica-Bold'].map(name => pdf.add(`<< /Type /Font /Subtype /Type1 /BaseFont /${name} /Encoding /WinAnsiEncoding >>`));
+    const width = 595.28;
+    const height = 841.89;
+    const left = 46;
+    const right = width - left;
+    const textLeft = left + 15;
+    const bodySize = 11;
+    const lineHeight = 16;
+    const bottom = height - 59;
+    const teal = '#007978';
+    const ink = '#172321';
+    const pages = [];
+    const encoder = new TextEncoder();
+    const metrics = node('canvas').getContext('2d');
+    const graphemes = typeof Intl.Segmenter === 'function' && new Intl.Segmenter('en-AU', {granularity: 'grapheme'});
+    metrics.font = `${bodySize}px Arial`;
+    const date = new Date().toLocaleDateString('en-AU', {day: 'numeric', month: 'long', year: 'numeric'});
+    const logoCanvas = node('canvas');
+    logoCanvas.width = 480;
+    logoCanvas.height = 95;
+    const logoContext = logoCanvas.getContext('2d');
+    logoContext.fillStyle = teal;
+    logoContext.fillRect(0, 0, 480, 95);
+    await logo.decode();
+    logoContext.drawImage(logo, 0, 0, 480, 95);
+    const logoId = pdf.image(logoCanvas);
+    let page;
+    let y;
+
+    const number = value => Number(value.toFixed(3));
+    function colour(hex) {
+      return hex.slice(1).match(/../g).map(channel => number(parseInt(channel, 16) / 255)).join(' ');
+    }
+    function rect(x, top, w, h, fill) {
+      page.commands.push(`${colour(fill)} rg ${number(x)} ${number(height - top - h)} ${number(w)} ${number(h)} re f`);
+    }
+    function picture(name, id, x, top, w, h) {
+      page.images.set(name, id);
+      page.commands.push(`q ${number(w)} 0 0 ${number(h)} ${number(x)} ${number(height - top - h)} cm /${name} Do Q`);
+    }
+    function text(value, x, baseline, size, bold = false, fill = ink) {
+      const hex = winAnsiHex(value);
+      if (hex !== null) {
+        page.commands.push(`BT /F${bold ? 2 : 1} ${size} Tf ${colour(fill)} rg 1 0 0 1 ${number(x)} ${number(height - baseline)} Tm <${hex}> Tj ET`);
+        return;
+      }
+      const canvas = node('canvas');
+      const context = canvas.getContext('2d');
+      const font = `${bold ? 'bold ' : ''}${size}px Arial, sans-serif`;
+      context.font = font;
+      const measured = context.measureText(value);
+      const pad = 3;
+      const ascent = Math.max(size, measured.actualBoundingBoxAscent);
+      const descent = Math.max(size / 3, measured.actualBoundingBoxDescent);
+      canvas.width = Math.ceil((Math.max(measured.width, measured.actualBoundingBoxRight) + pad * 2) * 3);
+      canvas.height = Math.ceil((ascent + descent + pad * 2) * 3);
+      context.scale(3, 3);
+      context.font = font;
+      context.fillStyle = fill;
+      context.direction = 'ltr';
+      context.fillText(value, pad, pad + ascent);
+      const rgba = context.getImageData(0, 0, canvas.width, canvas.height).data;
+      const rgb = new Uint8Array(rgba.length / 4 * 3);
+      const alpha = new Uint8Array(rgba.length / 4);
+      for (let pixel = 0; pixel < alpha.length; pixel++) {
+        rgb.set(rgba.subarray(pixel * 4, pixel * 4 + 3), pixel * 3);
+        alpha[pixel] = rgba[pixel * 4 + 3];
+      }
+      const dimensions = `/Type /XObject /Subtype /Image /Width ${canvas.width} /Height ${canvas.height} /BitsPerComponent 8`;
+      const maskId = pdf.stream(alpha, `${dimensions} /ColorSpace /DeviceGray`);
+      const imageId = pdf.stream(rgb, `${dimensions} /ColorSpace /DeviceRGB /SMask ${maskId} 0 R`);
+      page.commands.push(`/Span << /ActualText <${unicodeHex(value)}> >> BDC`);
+      picture(`Im${page.images.size}`, imageId, x - pad, baseline - ascent - pad, canvas.width / 3, canvas.height / 3);
+      page.commands.push('EMC');
+    }
+    function addPage() {
+      page = {commands: [], images: new Map()};
+      pages.push(page);
+      const first = pages.length === 1;
+      rect(0, 0, width, 44, teal);
+      picture('Logo', logoId, left, 15, 76, 15);
+      text('Leadership Uplift', width - 132, 26, 10, true, '#ffffff');
+      text('Personal SWOT', left, first ? 83 : 70, first ? 30 : 17, true);
+      if (first) text(date, left, 104, 10, false, '#465652');
+      y = first ? 126 : 91;
+    }
+    function lines(value, maxWidth) {
+      const wrap = [];
+      for (const paragraph of value.trim().replace(/\t/g, '    ').split(/\r?\n/)) {
+        let pending = '';
+        for (const token of paragraph.match(/\S+|\s+/gu) ?? []) {
+          if (metrics.measureText(pending + token).width <= maxWidth) {
+            pending += token;
+            continue;
+          }
+          if (pending.trimEnd()) wrap.push(pending.trimEnd());
+          pending = '';
+          if (!token.trim()) continue;
+          if (metrics.measureText(token).width <= maxWidth) {
+            pending = token;
+            continue;
+          }
+          const characters = graphemes ? Array.from(graphemes.segment(token), item => item.segment) : Array.from(token);
+          for (const segment of characters) {
+            if (pending && metrics.measureText(pending + segment).width > maxWidth) {
+              wrap.push(pending);
+              pending = '';
+            }
+            pending += segment;
+          }
+        }
+        wrap.push(pending.trimEnd());
+      }
+      return wrap;
+    }
+    function section(title, value, accent, planItem = false) {
+      const response = lines(value, right - textLeft - 12);
+      function heading(continued) {
+        rect(left, y + 2, 4, 14, accent);
+        text(continued ? `${title} (continued)` : title, textLeft, y + 13, planItem ? 11 : 13, true);
+        y += 31;
+      }
+      if (y + 31 + (Math.min(response.length, 2) - 1) * lineHeight > bottom) addPage();
+      heading(false);
+      for (const line of response) {
+        if (y > bottom) { addPage(); heading(true); }
+        if (line) text(line, textLeft, y, bodySize);
+        y += lineHeight;
+      }
+      y += 8;
+    }
+
+    addPage();
+    for (const {title, key, colour: accent} of quadrants) section(title, answers[key], accent);
+    if (y + 91 > bottom) addPage();
+    y += 7;
+    rect(left, y, right - left, 1, '#d2dbd8');
+    text('Action plan', left, y + 28, 19, true, teal);
+    y += 40;
+    for (const {label, key} of plan) section(label, answers[key], teal, true);
+
+    const pageIds = pages.map((item, index) => {
+      page = item;
+      rect(left, height - 45, right - left, 1, '#d2dbd8');
+      text('Personal SWOT and action plan', left, height - 29, 9, false, '#465652');
+      text(`${index + 1} / ${pages.length}`, right - 34, height - 29, 9, false, '#465652');
+      const body = pdf.stream(encoder.encode(page.commands.join('\n')));
+      const images = [...page.images].map(([name, id]) => `/${name} ${id} 0 R`).join(' ');
+      return pdf.add(`<< /Type /Page /Parent ${pageTree} 0 R /MediaBox [0 0 ${width} ${height}] /Resources << /Font << /F1 ${fonts[0]} 0 R /F2 ${fonts[1]} 0 R >> /XObject << ${images} >> >> /Contents ${body} 0 R >>`);
+    });
+    pdf.objects[pageTree] = [`<< /Type /Pages /Count ${pageIds.length} /Kids [${pageIds.map(id => `${id} 0 R`).join(' ')}] >>`];
+    pdf.objects[root] = [`<< /Type /Catalog /Pages ${pageTree} 0 R /Lang (en-AU) >>`];
+    return pdf.blob(root);
+  }
+
+  render();
+</script>
+</body>
+</html>
