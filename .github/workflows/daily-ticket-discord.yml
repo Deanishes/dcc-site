@@ -1,0 +1,33 @@
+name: Daily Ticket Discord post
+
+on:
+  schedule:
+    # 5:00 pm Queensland time (AEST, UTC+10, no daylight saving) = 07:00 UTC
+    - cron: "0 7 * * *"
+  workflow_dispatch: # lets you run it by hand from the Actions tab to test
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Post to Discord
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          if [ -z "$WEBHOOK" ]; then
+            echo "DISCORD_WEBHOOK_URL secret is not set" >&2
+            exit 1
+          fi
+          DAY=$(TZ=Australia/Brisbane date +"%A %-d %B")
+          curl -sS --fail-with-body -H "Content-Type: application/json" -X POST "$WEBHOOK" -d @- <<JSON
+          {
+            "username": "Daily Ticket",
+            "embeds": [{
+              "title": "🎫 A new hider has found their station",
+              "description": "Play today's Daily Ticket ($DAY) and find them in as little game time as you can.",
+              "url": "https://hideandseekjapan.com/",
+              "color": 15004194,
+              "image": { "url": "https://hideandseekjapan.com/og-image.jpg" }
+            }]
+          }
+          JSON
