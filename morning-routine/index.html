@@ -26,6 +26,17 @@
   .sl-head b{font-size:15px;color:var(--ink)}
   .sl input{width:100%;accent-color:var(--accent);height:22px;cursor:pointer}
   .sl-scale{display:flex;justify-content:space-between;font-size:11px;color:var(--soft);margin-top:-2px}
+  .focus{margin-bottom:16px}
+  .fseg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .fseg button{padding:6px 12px;border-radius:999px;border:1px solid var(--line);font-size:13px;color:#5E5850;background:#fff;transition:all .15s}
+  .fseg button:hover{border-color:var(--accent)}
+  .fseg button.sel{background:var(--accent);border-color:var(--accent);color:#fff}
+  .row.b{grid-template-columns:22px 52px 1fr auto auto}
+  .ctl{display:flex;gap:8px;align-items:center;justify-content:flex-end}
+  .panel{container-type:inline-size}
+  @container (max-width:640px){ .row.b .ctl{grid-column:3/5;grid-row:2;justify-content:flex-start} .row.b .thumb{grid-row:1/3} .row.b .num{grid-row:1/3} }
+  .stepper.sets .dur{min-width:52px;font-size:13px}
+  .stepper.sets button{font-size:15px;padding:4px 11px}
   .gen-foot{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
   .gen-foot span{font-size:13px;color:#6E675D;line-height:1.4;flex:1}
   .sunc{fill:var(--accent)} .sunr{stroke:var(--accent)}
@@ -210,6 +221,7 @@
       <h1 id="heroTitle">Good morning.</h1>
       <p id="heroText">Stretch, shake and wake your whole body. Just follow the figure and the voice.</p>
       <div class="gen" id="gen">
+        <div class="focus"><div class="sl-head"><span>Muscle focus</span><b id="vFocus">Full body</b></div><div class="fseg" id="focusSeg" role="radiogroup" aria-label="Muscle focus"></div></div>
         <div class="sl"><div class="sl-head"><span>Intensity</span><b id="vInt">Moderate</b></div><input type="range" id="sInt" min="1" max="4" step="1" aria-label="Intensity"><div class="sl-scale"><span>Light</span><span>Very hard</span></div></div>
         <div class="sl"><div class="sl-head"><span>Time</span><b id="vTime">20 min</b></div><input type="range" id="sTime" min="10" max="80" step="5" aria-label="Time"><div class="sl-scale"><span>10 min</span><span>80 min</span></div></div>
         <div class="sl"><div class="sl-head"><span>Sets per exercise</span><b id="vSets">3 sets</b></div><input type="range" id="sSets" min="1" max="5" step="1" aria-label="Sets per exercise"><div class="sl-scale"><span>1</span><span>5</span></div></div>
@@ -685,6 +697,11 @@ const BENCH={
           {name:'Moderate',work:40,circuit:8,hint:'Medium dumbbells. The last few reps of each set should feel challenging.'},
           {name:'Hard',work:45,circuit:9,hint:'A challenging weight. Each set should feel tough by the end.'},
           {name:'Very hard',work:50,circuit:10,hint:'Heavy for you, close to your limit. Keep the form clean.'}],
+  focus:{full:{name:'Full body'},upper:{name:'Upper body',ids:['dbpress','inclinepushup','benchdips','dbrow','shoulderpress','lateralraise','curl','tricepext']},
+    lower:{name:'Legs & glutes',ids:['gobletsquat','rdl','stepup','splitsquat','hipthrust','thruster','kneetuck']},
+    push:{name:'Chest & triceps',ids:['dbpress','inclinepushup','benchdips','tricepext','shoulderpress']},
+    pull:{name:'Back & biceps',ids:['dbrow','rdl','curl']},
+    arms:{name:'Arms & shoulders',ids:['curl','tricepext','benchdips','shoulderpress','lateralraise']}},
   warm:[['march',30],['armcircles',30]], cool:[['crossbody',30],['chestclasp',30]]
 };
 const BENCH_IDS=['dbpress','dbrow','shoulderpress','curl','tricepext','gobletsquat','stepup','splitsquat','hipthrust','lateralraise','inclinepushup','benchdips','thruster','rdl','kneetuck'];
@@ -701,17 +718,19 @@ function generateBench(cfg){
     if(S*(W+R)>avail){ W=Math.max(15,Math.floor((avail/S-R)/5)*5); benchNote='Sets and rest shortened to fit the time.'; } }
   const per=W+R, groups=Math.max(1,Math.floor(avail/(per*S)));
   const pools={};
-  for(const k in BENCH.pools){ const ids=BENCH.pools[k].filter(([,lv])=>lv<=cfg.intensity).map(([id])=>id);
+  const F=(BENCH.focus[cfg.focus]||BENCH.focus.full).ids;
+  for(const k in BENCH.pools){ const ids=BENCH.pools[k].filter(([id,lv])=>lv<=cfg.intensity&&(!F||F.includes(id))).map(([id])=>id);
     for(let i=ids.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]];} pools[k]=ids; }
+  const order=BENCH.order.filter(c=>pools[c].length), uniq=new Set(order.flatMap(c=>pools[c])).size;
   const picks=[]; let used=new Set(), ci=0, miss=0;
   while(picks.length<groups){
-    const cat=BENCH.order[ci++%BENCH.order.length], id=pools[cat].find(x=>!used.has(x));
-    if(id&&picks[picks.length-1]!==id){ used.add(id); picks.push(id); miss=0; }
-    else if(++miss>BENCH.order.length){ used=new Set(); miss=0; }
+    const cat=order[ci++%order.length], id=pools[cat].find(x=>!used.has(x));
+    if(id&&(uniq<2||picks[picks.length-1]!==id)){ used.add(id); picks.push(id); miss=0; }
+    else if(++miss>order.length){ used=new Set(); miss=0; }
   }
   const sets=[]; picks.forEach(id=>{ for(let k=0;k<S;k++) sets.push({id,dur:W,rest:R}); });
-  let left=avail-sets.length*per, i=0;
-  while(left>=5&&sets.length){ sets[i%sets.length].dur+=5; left-=5; i++; }
+  let left=avail-sets.length*per, g=0;
+  while(left>=5*S&&sets.length){ for(let k=0;k<S;k++) sets[(g%picks.length)*S+k].dur+=5; left-=5*S; g++; }
   plan.push(...sets);
   BENCH.cool.forEach(([id,d],j)=>plan.push({id,dur:d+(j===BENCH.cool.length-1?left:0),rest:PREP}));
   return plan;
@@ -741,7 +760,7 @@ const store={
 };
 const saved=store.load();
 const settings=Object.assign({voice:true,beeps:true,camera:true,mode:'wake'},saved.settings||{});
-const benchCfg=settings.bench=Object.assign({intensity:2,time:20,rest:20,seed:7,sets:3},settings.bench||{});
+const benchCfg=settings.bench=Object.assign({intensity:2,time:20,rest:20,seed:7,sets:3,focus:'full'},settings.bench||{});
 const routines={};
 const savedRoutines=saved.routines||(saved.routine?{wake:saved.routine}:{});
 for(const k in MODES){
@@ -774,25 +793,36 @@ const ICON={
   del:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14l6-6 6 6"/></svg>',
 };
+function groupsOf(list){ const g=[]; list.forEach((r,i)=>{ const L=g[g.length-1]; if(mode==='bench'&&L&&list[L.a].id===r.id) L.b=i; else g.push({a:i,b:i}); }); return g; }
+const restTxt=r=>!r?'None':r<60?r+' sec':(r%60?`${Math.floor(r/60)} min ${r%60} sec`:`${r/60} min`);
 function renderList(){
   const list=$('#list'); list.innerHTML='';
-  routine.forEach((r,i)=>{
-    const m=MOVES[r.id];
+  const G=groupsOf(routine), B=mode==='bench';
+  G.forEach((g,gi)=>{
+    const i=g.a, r=routine[i], n=g.b-g.a+1, m=MOVES[r.id];
     const extra=isExtra(r.id);
-    const row=document.createElement('div'); row.className='row';
-    row.innerHTML=`<div class="num">${i+1}</div><svg class="thumb"></svg>
-      <div><div class="name">${m.name}</div><div class="meta"><span class="tag${extra?' extra':''}">${extra?'Added':m.tag}</span>${extra?m.tag:''}${(()=>{const si=setInfo(routine,i);return si?` \u00b7 Set ${si.k} of ${si.n}`:'';})()}${(r.rest||PREP)>PREP&&i>0?` \u00b7 ${r.rest}s rest first`:''}</div></div>
-      <div class="stepper"><button data-a="less" title="Do less of this (−${STEP}s)">${'Less'}</button><span class="dur">${fmt(r.dur)}</span><button data-a="more" title="Do more of this (+${STEP}s)">More</button></div>
-      <div class="acts"><button class="icon-btn" data-a="up" title="Move up">${ICON.up}</button><button class="icon-btn" data-a="dup" title="Add a set (repeat this move)">${ICON.dup}</button><button class="icon-btn" data-a="del" title="Remove">${ICON.del}</button></div>`;
+    const setRow=B&&!BENCH.warm.some(w=>w[0]===r.id)&&!BENCH.cool.some(c=>c[0]===r.id);
+    const rest=r.rest||PREP;
+    const meta=setRow?(rest>PREP?` · ${restTxt(rest)} rest`:' · no rest'):(rest>PREP&&i>0?` · ${rest}s rest first`:'');
+    const row=document.createElement('div'); row.className='row'+(B?' b':'');
+    row.innerHTML=`<div class="num">${gi+1}</div><svg class="thumb"></svg>
+      <div><div class="name">${m.name}</div><div class="meta"><span class="tag${extra?' extra':''}">${extra?'Added':m.tag}</span>${extra?m.tag:''}${meta}</div></div>
+      ${B?'<div class="ctl">':''}${B&&setRow?`<div class="stepper sets"><button data-a="sm" title="One less set" aria-label="One less set">−</button><span class="dur">${n} ${n>1?'sets':'set'}</span><button data-a="sp" title="Add a set" aria-label="Add a set">+</button></div>`:''}
+      <div class="stepper"><button data-a="less" title="Do less of this (−${STEP}s${n>1?' per set':''})">Less</button><span class="dur">${fmt(r.dur)}</span><button data-a="more" title="Do more of this (+${STEP}s${n>1?' per set':''})">More</button></div>${B?'</div>':''}
+      <div class="acts"><button class="icon-btn" data-a="up" title="Move up">${ICON.up}</button><button class="icon-btn" data-a="dup" title="Add a set (repeat this move)"${setRow?' style="visibility:hidden"':''}>${ICON.dup}</button><button class="icon-btn" data-a="del" title="Remove">${ICON.del}</button></div>`;
     thumb(row.querySelector('svg'),m);
     row.addEventListener('click',e=>{
       const b=e.target.closest('button'); if(!b) return;
       const a=b.dataset.a;
-      if(a==='less') r.dur=Math.max(MIN_DUR,r.dur-STEP);
-      if(a==='more') r.dur=Math.min(MAX_DUR,r.dur+STEP);
-      if(a==='dup') routine.splice(i+1,0,{id:r.id,dur:r.dur});
-      if(a==='del'){ if(routine.length>1) routine.splice(i,1); }
-      if(a==='up'&&i>0){ [routine[i-1],routine[i]]=[routine[i],routine[i-1]]; }
+      for(let k=g.a;k<=g.b;k++){
+        if(a==='less') routine[k].dur=Math.max(MIN_DUR,routine[k].dur-STEP);
+        if(a==='more') routine[k].dur=Math.min(MAX_DUR,routine[k].dur+STEP);
+      }
+      if(a==='sp') routine.splice(g.b+1,0,{...routine[g.b]});
+      if(a==='sm'&&n>1) routine.splice(g.b,1);
+      if(a==='dup') routine.splice(g.b+1,0,{...r});
+      if(a==='del'){ if(routine.length>n) routine.splice(g.a,n); }
+      if(a==='up'&&gi>0){ const items=routine.splice(g.a,n); routine.splice(G[gi-1].a,0,...items); }
       changed();
     });
     list.appendChild(row);
@@ -801,7 +831,7 @@ function renderList(){
 function changed(){
   store.save(); renderList();
   const t=routineTotal();
-  $('#statTime').textContent=fmt(t); $('#statMoves').textContent=routine.length;
+  $('#statTime').textContent=fmt(t); $('#statMoves').textContent=groupsOf(routine).length;
   const pill=$('#totalPill'), diff=t-targetSecs();
   pill.textContent=fmt(t)+(diff?` (${diff>0?'+':'−'}${fmt(Math.abs(diff))})`:'');
   pill.classList.toggle('over',diff!==0);
@@ -1077,9 +1107,14 @@ function setMode(m){
 function syncSliders(){
   $('#sInt').value=benchCfg.intensity; $('#sTime').value=benchCfg.time; $('#sRest').value=benchCfg.rest; $('#sSets').value=benchCfg.sets;
   const L=BENCH.levels[benchCfg.intensity-1];
-  $('#vInt').textContent=L.name; $('#vTime').textContent=benchCfg.time+' min'; const r=benchCfg.rest; $('#vRest').textContent=!r?'None':r<60?r+' sec':(r%60?`${Math.floor(r/60)} min ${r%60} sec`:`${r/60} min`);
+  $('#vInt').textContent=L.name; $('#vTime').textContent=benchCfg.time+' min'; const r=benchCfg.rest; $('#vRest').textContent=restTxt(r);
+  const fk=BENCH.focus[benchCfg.focus]?benchCfg.focus:'full'; $('#vFocus').textContent=BENCH.focus[fk].name;
+  focusSeg.querySelectorAll('button').forEach(b=>{ b.classList.toggle('sel',b.dataset.f===fk); b.setAttribute('aria-checked',b.dataset.f===fk); });
   $('#vSets').textContent=benchCfg.sets+(benchCfg.sets>1?' sets':' set');
 }
+const focusSeg=$('#focusSeg');
+Object.entries(BENCH.focus).forEach(([k,f])=>{ const b=document.createElement('button'); b.textContent=f.name; b.dataset.f=k; b.setAttribute('role','radio');
+  b.onclick=()=>{ benchCfg.focus=k; rebuildBench(); }; focusSeg.appendChild(b); });
 function rebuildBench(){ syncSliders(); routine=routines.bench=generateBench(benchCfg); changed(); benchHint(); }
 function benchHint(){ const L=BENCH.levels[benchCfg.intensity-1], ex=new Set(routine.filter(r=>BENCH_IDS.includes(r.id)).map(r=>r.id)).size;
   $('#hint').textContent=`${L.hint} ${ex} exercise${ex===1?'':'s'} \u00d7 ${benchCfg.sets} set${benchCfg.sets>1?'s':''}. ${benchNote}`; }
