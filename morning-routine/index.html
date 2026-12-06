@@ -211,8 +211,9 @@
       <p id="heroText">Stretch, shake and wake your whole body. Just follow the figure and the voice.</p>
       <div class="gen" id="gen">
         <div class="sl"><div class="sl-head"><span>Intensity</span><b id="vInt">Moderate</b></div><input type="range" id="sInt" min="1" max="4" step="1" aria-label="Intensity"><div class="sl-scale"><span>Light</span><span>Very hard</span></div></div>
-        <div class="sl"><div class="sl-head"><span>Time</span><b id="vTime">20 min</b></div><input type="range" id="sTime" min="10" max="45" step="5" aria-label="Time"><div class="sl-scale"><span>10 min</span><span>45 min</span></div></div>
-        <div class="sl"><div class="sl-head"><span>Rest between sets</span><b id="vRest">20 sec</b></div><input type="range" id="sRest" min="0" max="60" step="5" aria-label="Rest between sets"><div class="sl-scale"><span>None</span><span>60 sec</span></div></div>
+        <div class="sl"><div class="sl-head"><span>Time</span><b id="vTime">20 min</b></div><input type="range" id="sTime" min="10" max="80" step="5" aria-label="Time"><div class="sl-scale"><span>10 min</span><span>80 min</span></div></div>
+        <div class="sl"><div class="sl-head"><span>Sets per exercise</span><b id="vSets">3 sets</b></div><input type="range" id="sSets" min="1" max="5" step="1" aria-label="Sets per exercise"><div class="sl-scale"><span>1</span><span>5</span></div></div>
+        <div class="sl"><div class="sl-head"><span>Rest between sets</span><b id="vRest">20 sec</b></div><input type="range" id="sRest" min="0" max="120" step="5" aria-label="Rest between sets"><div class="sl-scale"><span>None</span><span>2 min</span></div></div>
         <div class="gen-foot"><span id="hint"></span><button class="btn" id="shuffleBtn" title="Pick a different mix of exercises"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>Shuffle</button></div>
       </div>
       <div class="stats">
@@ -688,19 +689,29 @@ const BENCH={
 };
 const BENCH_IDS=['dbpress','dbrow','shoulderpress','curl','tricepext','gobletsquat','stepup','splitsquat','hipthrust','lateralraise','inclinepushup','benchdips','thruster','rdl','kneetuck'];
 function rng(seed){ let x=(seed>>>0)||1; return ()=>{ x=(Math.imul(x,1664525)+1013904223)>>>0; return x/4294967296; }; }
+let benchNote='';
 function generateBench(cfg){
-  const L=BENCH.levels[cfg.intensity-1], R=Math.max(PREP,cfg.rest), rand=rng(cfg.seed), T=cfg.time*60;
+  const L=BENCH.levels[cfg.intensity-1], S=cfg.sets, rand=rng(cfg.seed), T=cfg.time*60;
+  let R=Math.max(PREP,cfg.rest), W=L.work; benchNote='';
   const plan=BENCH.warm.map(([id,dur])=>({id,dur,rest:PREP}));
   const fixed=plan.reduce((a,r)=>a+r.dur+r.rest,0)+BENCH.cool.reduce((a,[,d])=>a+d+PREP,0);
+  const avail=T-fixed;
+  // shrink rest (then work) if even one exercise doesn't fit
+  if(S*(W+R)>avail){ R=Math.max(PREP,Math.floor((avail/S-W)/5)*5); benchNote='Rest shortened to fit the time.';
+    if(S*(W+R)>avail){ W=Math.max(15,Math.floor((avail/S-R)/5)*5); benchNote='Sets and rest shortened to fit the time.'; } }
+  const per=W+R, groups=Math.max(1,Math.floor(avail/(per*S)));
   const pools={};
   for(const k in BENCH.pools){ const ids=BENCH.pools[k].filter(([,lv])=>lv<=cfg.intensity).map(([id])=>id);
     for(let i=ids.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]];} pools[k]=ids; }
-  const used=new Set(), circuit=[];
-  for(const cat of BENCH.order){ if(circuit.length>=L.circuit) break; const id=pools[cat].find(x=>!used.has(x)); if(id){used.add(id);circuit.push(id);} }
-  const avail=T-fixed, per=L.work+R, n=Math.max(1,Math.floor(avail/per));
-  const sets=[]; for(let i=0;i<n;i++) sets.push({id:circuit[i%circuit.length],dur:L.work,rest:R});
-  let left=avail-n*per, i=0;
-  while(left>=5){ sets[i%n].dur+=5; left-=5; i++; }
+  const picks=[]; let used=new Set(), ci=0, miss=0;
+  while(picks.length<groups){
+    const cat=BENCH.order[ci++%BENCH.order.length], id=pools[cat].find(x=>!used.has(x));
+    if(id&&picks[picks.length-1]!==id){ used.add(id); picks.push(id); miss=0; }
+    else if(++miss>BENCH.order.length){ used=new Set(); miss=0; }
+  }
+  const sets=[]; picks.forEach(id=>{ for(let k=0;k<S;k++) sets.push({id,dur:W,rest:R}); });
+  let left=avail-sets.length*per, i=0;
+  while(left>=5&&sets.length){ sets[i%sets.length].dur+=5; left-=5; i++; }
   plan.push(...sets);
   BENCH.cool.forEach(([id,d],j)=>plan.push({id,dur:d+(j===BENCH.cool.length-1?left:0),rest:PREP}));
   return plan;
@@ -716,6 +727,7 @@ const MODES={
     intro:'intro_bench',finish:'finish_bench',done:'of training done',get routine(){return generateBench(benchCfg);},backup:BENCH_IDS},
 };
 MODES.wake.tail=['breathe']; MODES.stretch.tail=['childpose']; MODES.bench.tail=['crossbody','chestclasp'];
+function setInfo(list,i){ if(mode!=='bench'||!list[i]) return null; let a=i,b=i; while(a>0&&list[a-1].id===list[i].id)a--; while(b<list.length-1&&list[b+1].id===list[i].id)b++; return b>a?{k:i-a+1,n:b-a+1}:null; }
 const targetSecs=()=>mode==='bench'?benchCfg.time*60:600;
 const isExtra=id=>mode==='bench'?!(BENCH_IDS.includes(id)||BENCH.warm.some(w=>w[0]===id)||BENCH.cool.some(c=>c[0]===id)):!MODES[mode].routine.some(d=>d.id===id);
 const PREP=5, STEP=10, MIN_DUR=15, MAX_DUR=180;
@@ -729,7 +741,7 @@ const store={
 };
 const saved=store.load();
 const settings=Object.assign({voice:true,beeps:true,camera:true,mode:'wake'},saved.settings||{});
-const benchCfg=settings.bench=Object.assign({intensity:2,time:20,rest:20,seed:7},settings.bench||{});
+const benchCfg=settings.bench=Object.assign({intensity:2,time:20,rest:20,seed:7,sets:3},settings.bench||{});
 const routines={};
 const savedRoutines=saved.routines||(saved.routine?{wake:saved.routine}:{});
 for(const k in MODES){
@@ -769,7 +781,7 @@ function renderList(){
     const extra=isExtra(r.id);
     const row=document.createElement('div'); row.className='row';
     row.innerHTML=`<div class="num">${i+1}</div><svg class="thumb"></svg>
-      <div><div class="name">${m.name}</div><div class="meta"><span class="tag${extra?' extra':''}">${extra?'Added':m.tag}</span>${extra?m.tag:''}${(r.rest||PREP)>PREP&&i>0?` \u00b7 ${r.rest}s rest first`:''}</div></div>
+      <div><div class="name">${m.name}</div><div class="meta"><span class="tag${extra?' extra':''}">${extra?'Added':m.tag}</span>${extra?m.tag:''}${(()=>{const si=setInfo(routine,i);return si?` \u00b7 Set ${si.k} of ${si.n}`:'';})()}${(r.rest||PREP)>PREP&&i>0?` \u00b7 ${r.rest}s rest first`:''}</div></div>
       <div class="stepper"><button data-a="less" title="Do less of this (−${STEP}s)">${'Less'}</button><span class="dur">${fmt(r.dur)}</span><button data-a="more" title="Do more of this (+${STEP}s)">More</button></div>
       <div class="acts"><button class="icon-btn" data-a="up" title="Move up">${ICON.up}</button><button class="icon-btn" data-a="dup" title="Add a set (repeat this move)">${ICON.dup}</button><button class="icon-btn" data-a="del" title="Remove">${ICON.del}</button></div>`;
     thumb(row.querySelector('svg'),m);
@@ -957,11 +969,12 @@ function setRunning(v){
 
 function enterSeg(i,fromStart){
   segIdx=i; const s=timeline[i]; lastWhole=-1; switchDone=false;
-  const next=timeline.slice(i+1).find(t=>t.type==='work'&&t.i!==s.i);
+  const next=timeline.slice(i+1).find(t=>t.type==='work'&&t.i!==s.i&&(mode!=='bench'||t.m!==s.m));
   $('#count').textContent=`Move ${s.i+1} of ${routine.length}`;
   $('#moveName').textContent=s.m.name; $('#moveCue').textContent=s.m.cue;
   s._ann=false;
-  const ph=$('#phase'); ph.textContent=s.type==='prep'?(s.rest?'Rest \u00b7 up next':'Get ready'):s.m.tag; ph.classList.toggle('prep',s.type==='prep');
+  const si=setInfo(routine,s.i), same=s.i>0&&routine[s.i-1]&&routine[s.i-1].id===routine[s.i].id;
+  const ph=$('#phase'); ph.textContent=s.type==='prep'?(s.rest?(si?`Rest \u00b7 set ${si.k} of ${si.n} next`:'Rest \u00b7 up next'):'Get ready'):(si?`Set ${si.k} of ${si.n} \u00b7 ${s.m.tag}`:s.m.tag); ph.classList.toggle('prep',s.type==='prep');
   $('#ring').classList.toggle('prep',s.type==='prep');
   $('#secsLabel').textContent=s.type==='prep'?(s.rest?'REST':'GET READY'):'SECONDS';
   $('#moreBtn').style.visibility=s.type==='work'?'visible':'hidden';
@@ -972,7 +985,8 @@ function enterSeg(i,fromStart){
   else { $('#nextName').textContent='Finish'; $('#nextThumb').innerHTML=''; }
   if(s.type==='prep'){
     voice.stop();
-    if(i===0&&fromStart) voice.play(MODES[mode].intro); else if(s.rest&&s.dur>8) voice.play('rest'); else { s._ann=true; voice.play(s.m.id); }
+    if(same) s._ann=true;
+    if(i===0&&fromStart) voice.play(MODES[mode].intro); else if(s.rest&&s.dur>8) voice.play('rest'); else if(!same){ s._ann=true; voice.play(s.m.id); }
   } else {
     beep(880,.28,.22);
     if(s.i===0&&fromStart) voice.play('go');
@@ -1053,7 +1067,7 @@ function setMode(m){
   const M=MODES[m];
   document.body.classList.toggle('stretch',m==='stretch'); document.body.classList.toggle('bench',m==='bench');
   $('#statEq').textContent=m==='bench'?'2':'0'; $('#statEqL').textContent=m==='bench'?'dumbbells + bench':'equipment';
-  if(m==='bench') syncSliders();
+  if(m==='bench'){ syncSliders(); generateBench(benchCfg); }
   $('#modeTitle').textContent=M.title; $('#heroTitle').textContent=M.h1; $('#heroText').textContent=M.text;
   document.title=M.title;
   document.querySelectorAll('.mode-opt').forEach(b=>b.classList.toggle('sel',b.dataset.mode===m));
@@ -1061,20 +1075,22 @@ function setMode(m){
   changed();
 }
 function syncSliders(){
-  $('#sInt').value=benchCfg.intensity; $('#sTime').value=benchCfg.time; $('#sRest').value=benchCfg.rest;
+  $('#sInt').value=benchCfg.intensity; $('#sTime').value=benchCfg.time; $('#sRest').value=benchCfg.rest; $('#sSets').value=benchCfg.sets;
   const L=BENCH.levels[benchCfg.intensity-1];
-  $('#vInt').textContent=L.name; $('#vTime').textContent=benchCfg.time+' min'; $('#vRest').textContent=benchCfg.rest?benchCfg.rest+' sec':'None';
-  $('#hint').textContent=`${L.hint} ${L.work}s sets.`;
+  $('#vInt').textContent=L.name; $('#vTime').textContent=benchCfg.time+' min'; const r=benchCfg.rest; $('#vRest').textContent=!r?'None':r<60?r+' sec':(r%60?`${Math.floor(r/60)} min ${r%60} sec`:`${r/60} min`);
+  $('#vSets').textContent=benchCfg.sets+(benchCfg.sets>1?' sets':' set');
 }
-function rebuildBench(){ syncSliders(); routine=routines.bench=generateBench(benchCfg); changed(); }
-[['#sInt','intensity'],['#sTime','time'],['#sRest','rest']].forEach(([sel,k])=>{
+function rebuildBench(){ syncSliders(); routine=routines.bench=generateBench(benchCfg); changed(); benchHint(); }
+function benchHint(){ const L=BENCH.levels[benchCfg.intensity-1], ex=new Set(routine.filter(r=>BENCH_IDS.includes(r.id)).map(r=>r.id)).size;
+  $('#hint').textContent=`${L.hint} ${ex} exercise${ex===1?'':'s'} \u00d7 ${benchCfg.sets} set${benchCfg.sets>1?'s':''}. ${benchNote}`; }
+[['#sInt','intensity'],['#sTime','time'],['#sRest','rest'],['#sSets','sets']].forEach(([sel,k])=>{
   $(sel).addEventListener('input',e=>{ benchCfg[k]=+e.target.value; rebuildBench(); });
 });
 $('#shuffleBtn').onclick=()=>{ benchCfg.seed=Math.floor(Math.random()*1e9)+1; rebuildBench(); };
 const menu=$('#modeMenu'), modeBtn=$('#modeBtn');
 const setMenu=open=>{menu.classList.toggle('open',open); modeBtn.setAttribute('aria-expanded',open);};
 modeBtn.onclick=e=>{e.stopPropagation(); setMenu(!menu.classList.contains('open'));};
-document.querySelectorAll('.mode-opt').forEach(b=>b.onclick=()=>{setMode(b.dataset.mode); setMenu(false);});
+document.querySelectorAll('.mode-opt').forEach(b=>b.onclick=()=>{setMode(b.dataset.mode); if(mode==='bench') benchHint(); setMenu(false);});
 document.addEventListener('click',e=>{ if(!e.target.closest('.mode-wrap')) setMenu(false); });
 $('#cam').onclick=()=>$('#cam').classList.toggle('big');
 document.addEventListener('keydown',e=>{
@@ -1088,7 +1104,7 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('visibilitychange',async()=>{
   if(document.visibilityState==='visible'&&screen==='workout'&&!wakeLock&&'wakeLock' in navigator){try{wakeLock=await navigator.wakeLock.request('screen');}catch(e){}}
 });
-renderToggles(); setMode(mode);
+renderToggles(); setMode(mode); if(mode==='bench') benchHint();
 requestAnimationFrame(t=>{lastTick=t;tick(t);});
 </script>
 </body>
