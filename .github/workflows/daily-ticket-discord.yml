@@ -22,6 +22,7 @@ jobs:
           curl -sS --fail-with-body -H "Content-Type: application/json" -X POST "$WEBHOOK" -d @- <<JSON
           {
             "username": "Daily Ticket",
+            "avatar_url": "https://raw.githubusercontent.com/Deanishes/dcc-site/main/discord/daily-ticket-avatar.png",
             "embeds": [{
               "title": "🎫 A new hider has found their station",
               "description": "Play today's Daily Ticket ($DAY) and find them in as little game time as you can.",
