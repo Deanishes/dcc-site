@@ -39,6 +39,10 @@
   @container (max-width:640px){ .row.b .ctl{grid-column:3/5;grid-row:2;justify-content:flex-start} .row.b .thumb{grid-row:1/3} .row.b .num{grid-row:1/3} }
   .stepper.sets .dur{min-width:52px;font-size:13px}
   .stepper.sets button{font-size:15px;padding:4px 11px}
+  .subtitle{position:fixed;left:50%;bottom:64px;transform:translate(-50%,10px);max-width:min(760px,calc(100vw - 48px));padding:12px 22px;border-radius:16px;
+    background:rgba(43,40,37,.86);color:#fff;font-size:clamp(17px,1.6vw,22px);line-height:1.35;font-weight:500;text-align:center;letter-spacing:.005em;
+    box-shadow:0 10px 30px rgba(0,0,0,.18);opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;z-index:60}
+  .subtitle.show{opacity:1;transform:translate(-50%,0)}
   .gen-foot{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
   .gen-foot span{font-size:13px;color:#6E675D;line-height:1.4;flex:1}
   .sunc{fill:var(--accent)} .sunr{stroke:var(--accent)}
@@ -872,7 +876,7 @@ const store={
   save(){try{localStorage.setItem('morningWakeUp.v1',JSON.stringify({routines,settings}));}catch(e){}}
 };
 const saved=store.load();
-const settings=Object.assign({voice:true,beeps:true,camera:true,mode:'wake'},saved.settings||{});
+const settings=Object.assign({voice:true,subs:true,beeps:true,camera:true,mode:'wake'},saved.settings||{});
 const benchCfg=settings.bench=Object.assign({intensity:2,time:20,rest:20,seed:7,sets:3,focus:'full'},settings.bench||{});
 const routines={};
 const savedRoutines=saved.routines||(saved.routine?{wake:saved.routine}:{});
@@ -983,6 +987,7 @@ function closeLib(){ $('#modal').classList.remove('open'); libFigs=[]; }
 
 /* ---------- toggles ---------- */
 const TOG=[['voice','Voice','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>'],
+           ['subs','Subtitles','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 15h4M14 15h3M7 11h2M12 11h5"/></svg>'],
            ['beeps','Beeps','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="7"/><path d="M12 10v3l2 1M9 3h6"/></svg>'],
            ['camera','Camera','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="7" width="13" height="10" rx="2"/><path d="M16 11l5-3v8l-5-3z"/></svg>']];
 function renderToggles(){
@@ -993,7 +998,8 @@ function renderToggles(){
       b.innerHTML=`<span class="dot"></span>${icon}${label}`; b.title=`Turn ${label.toLowerCase()} ${settings[k]?'off':'on'}`;
       b.onclick=()=>{settings[k]=!settings[k]; store.save(); renderToggles();
         if(k==='camera'&&screen==='workout'){settings.camera?startCam():stopCam();}
-        if(k==='voice'&&!settings.voice) voice.stop();};
+        if(k==='voice'&&!settings.voice) voice.stop();
+        if(k==='subs') subs.render();};
       box.appendChild(b);
     });
   });
@@ -1010,21 +1016,47 @@ function beep(freq,dur,vol){
   g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol||.18,t+.012); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
   o.connect(g).connect(actx.destination); o.start(t); o.stop(t+dur+.05);
 }
+const SUB_TEXT={
+  intro:'G\u2019day, and good morning. Ten minutes to wake the body up. Let\u2019s get into it.', go:'Let\u2019s go!', switch:'Switch sides.',
+  halfway:'Halfway there. You\u2019re doing great.', finish:'And that\u2019s a wrap. Great work\u2026 have a ripper of a day.', rest:'Good set. Take a breather.',
+  intro_stretch:'Good morning. Ten minutes of slow stretching. Breathe deep, and let\u2019s ease into it.', finish_stretch:'And that\u2019s a wrap. Lovely stretching\u2026 have a ripper of a day.',
+  intro_bench:'Good morning. Grab your dumbbells and your bench. Let\u2019s get to work.', finish_bench:'And that\u2019s a wrap. Strong work\u2026 have a ripper of a day.',
+  intro_bw:'Good morning. No weights today, just you and the bench. Let\u2019s get to work.',
+  intro_cuff:'Good morning. Ten minutes for healthy shoulders. Light weights, slow and controlled. Let\u2019s start.',
+  finish_cuff:'And that\u2019s a wrap. Great work on those shoulders\u2026 have a ripper of a day.', round2:'Round two. Same again, nice and controlled.',
+  intro_calf:'Good morning. Five minutes for your calves and ankles. Let\u2019s loosen them up.', finish_calf:'And that\u2019s a wrap. Happy calves\u2026 have a ripper of a day.'
+};
+const subText=k=>SUB_TEXT[k]||(MOVES[k]?`Next up: ${MOVES[k].name}`:'');
+const subs={
+  text:'', queue:[], timer:null,
+  render(){ const el=$('#subtitle'); if(this.text) el.textContent=this.text; this.place(); el.classList.toggle('show',!!(settings.subs&&this.text)); },
+  place(){ const el=$('#subtitle'), st=document.querySelector('.stage'), ph=$('#phase');
+    if(screen==='workout'&&st&&st.offsetWidth){ const r=st.getBoundingClientRect(), t=ph.getBoundingClientRect();
+      el.style.left=(r.left+r.width/2)+'px'; el.style.bottom=(innerHeight-t.top+14)+'px'; el.style.maxWidth=Math.min(760,r.width-48)+'px'; }
+    else { el.style.left=''; el.style.bottom=''; el.style.maxWidth=''; } },
+  show(k,secs){ clearTimeout(this.timer); this.text=subText(k); this.render();
+    this.timer=setTimeout(()=>this.done(),Math.max(1.6,secs||2.6)*1000+400); },
+  done(){ clearTimeout(this.timer); const n=this.queue.shift(); if(n) this.show(n,clipSecs(n)); else { this.text=''; this.render(); } },
+  push(k,urgent){ if(this.text&&!urgent){ this.queue.push(k); return; } this.queue=urgent?this.queue:[]; this.show(k,clipSecs(k)); },
+  clear(){ clearTimeout(this.timer); this.queue=[]; this.text=''; this.render(); }
+};
+function clipSecs(k){ const a=voice.clips[k]; return a&&isFinite(a.duration)&&a.duration>0?a.duration:2.6; }
+addEventListener('resize',()=>subs.place());
 const voice={
   clips:{}, cur:null, queue:[],
   init(){ if(Object.keys(this.clips).length||typeof VOICE==='undefined') return;
     for(const k in VOICE){const a=new Audio(VOICE[k]); a.preload='auto'; this.clips[k]=a;} },
   play(name,urgent){
-    if(!settings.voice) return;
-    const a=this.clips[name]; if(!a) return;
+    if(!settings.voice){ subs.push(name,urgent); return; }
+    const a=this.clips[name]; if(!a){ subs.push(name,urgent); return; }
     if(this.cur&&!this.cur.paused&&!this.cur.ended){ if(urgent){this.cur.pause();} else {this.queue.push(name);return;} }
-    this.cur=a; a.currentTime=0;
-    a.onended=()=>{const n=this.queue.shift(); if(n) this.play(n);};
+    this.cur=a; a.currentTime=0; subs.show(name,clipSecs(name)+1);
+    a.onended=()=>{subs.clear(); const n=this.queue.shift(); if(n) this.play(n);};
     a.play().catch(()=>{});
   },
   pause(){ if(this.cur&&!this.cur.paused) {this.cur.pause(); this.cur._wasPlaying=true;} },
   resume(){ if(this.cur&&this.cur._wasPlaying){this.cur._wasPlaying=false; this.cur.play().catch(()=>{});} },
-  stop(){ this.queue=[]; if(this.cur){this.cur.pause(); this.cur._wasPlaying=false;} },
+  stop(){ this.queue=[]; subs.clear(); if(this.cur){this.cur.pause(); this.cur._wasPlaying=false;} },
   busy(){ return this.cur&&!this.cur.paused&&!this.cur.ended; }
 };
 
@@ -1260,5 +1292,6 @@ document.addEventListener('visibilitychange',async()=>{
 renderToggles(); setMode(mode); if(mode==='bench') benchHint();
 requestAnimationFrame(t=>{lastTick=t;tick(t);});
 </script>
+<div class="subtitle" id="subtitle" role="status" aria-live="polite"></div>
 </body>
 </html>
