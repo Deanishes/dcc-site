@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hundred Classics Vibe Quiz</title>
-<meta name="claude:search" content="A four-question vibe quiz that matches you with one novel from TIME's All-Time 100 Novels list. You pick the vibe you're after, how long a book you want, your mood and the kind of author you fancy, and get a book with three runners-up. Styled as an animated Highland glen with rolling green hills, heather, thistles and bluebells swaying in the wind. A book recommender, personality quiz and reading picker.">
+<meta name="claude:search" content="A four-question vibe quiz that matches you with one book from a list of 100 classics to read, from Austen and Dickens to Orwell and Atwood. You pick the vibe you're after, how long a book you want, your mood and the kind of author you fancy, and get a book with three runners-up. Styled as an animated Highland glen with rolling green hills, heather, thistles and bluebells swaying in the wind. A book recommender, personality quiz and reading picker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -137,8 +137,8 @@ footer svg{display:block;width:100%;height:120px;margin-top:-1px;background:var(
     <a class="lk" href="#the-hundred">Browse the 100</a>
   </nav>
   <div class="intro">
-    <h1>Which of the hundred great novels is yours?</h1>
-    <p>Tell us the vibe you're after, how long you've got, your mood and the sort of writer you fancy. We'll walk the glen and bring back one book from TIME's All-Time 100 Novels.</p>
+    <h1>Which of the hundred classics is yours?</h1>
+    <p>Tell us the vibe you're after, how long you've got, your mood and the sort of writer you fancy. We'll walk the glen and bring back one book from a hundred classics worth reading.</p>
   </div>
   <svg class="land" viewBox="0 220 1440 380" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
     <defs id="defs"></defs>
@@ -165,9 +165,9 @@ footer svg{display:block;width:100%;height:120px;margin-top:-1px;background:var(
 <main class="meadow" id="meadow">
   <section class="card" id="quiz" aria-live="polite"></section>
   <details class="list" id="the-hundred">
-    <summary>All 100 novels on the list</summary>
+    <summary>All 100 classics on the list</summary>
     <label for="q" style="display:block;font-size:14px;color:var(--soft);margin-bottom:6px">Search by title or author</label>
-    <input id="q" type="search" autocomplete="off" placeholder="Woolf, Gatsby, 1984…">
+    <input id="q" type="search" autocomplete="off" placeholder="Austen, Dracula, 1847…">
     <div class="rows" id="rows"></div>
   </details>
 </main>
@@ -175,7 +175,7 @@ footer svg{display:block;width:100%;height:120px;margin-top:-1px;background:var(
 <footer>
   <svg viewBox="0 0 1440 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g id="foot"></g></svg>
   <div class="foot">
-    <p>Books from <a href="https://www.goodreads.com/list/show/2681.Time_Magazine_s_All_Time_100_Novels">TIME's All-Time 100 Novels</a> (English-language, 1923 to 2005). Page counts are approximate.</p>
+    <p>Books from the Top 100 Classics to Read list, from Homer to Donna Tartt. Page counts are approximate and vary by edition.</p>
     <p>Made for passing round. Tak' a book, leave a book.</p>
   </div>
 </footer>
@@ -183,109 +183,109 @@ footer svg{display:block;width:100%;height:120px;margin-top:-1px;background:var(
 <script>
 {
 /* ---------- the hundred ---------- */
-const RAW=`The Adventures of Augie March|Saul Bellow|1953|586|epic,witty|escape,think|storyteller,outsider|A Chicago kid talks his way through the whole of American life, joyfully.
-All the King's Men|Robert Penn Warren|1946|661|dark,epic|think,rage|poet,witness|A Southern governor's rise, and the reporter who does his dirty work.
-American Pastoral|Philip Roth|1997|423|dark,epic|rage,think|storyteller,wit|A golden-boy father watches his daughter blow up the American dream.
-An American Tragedy|Theodore Dreiser|1925|874|dark,tense|rage,feel|witness,storyteller|Ambition, a drowning and a trial: the dark side of getting ahead.
-Animal Farm|George Orwell|1945|112|witty,dark|rage,think|wit,witness|A farmyard revolution curdles into tyranny. Some pigs are more equal.
-Appointment in Samarra|John O'Hara|1934|251|dark,witty|unease,feel|wit,witness|Three days of drinks and snubs that undo a country-club man.
-Are You There God? It's Me, Margaret|Judy Blume|1970|149|tender,witty|laugh,feel|storyteller,wit|Growing up, faith and first bras, told with total honesty.
-The Assistant|Bernard Malamud|1957|246|tender,dark|feel,think|outsider,storyteller|A drifter works off his guilt in a failing Brooklyn grocery.
-At Swim-Two-Birds|Flann O'Brien|1939|218|strange,witty|laugh,think|rebel,wit|A novel inside a novel, where the characters revolt against their author.
-Atonement|Ian McEwan|2001|351|tender,tense|feel,think|storyteller,rebel|One hot afternoon, one lie, and a lifetime trying to take it back.
-Beloved|Toni Morrison|1987|324|dark,dreamy|feel,unease|witness,poet|A house haunted by the child a mother would not let slavery take.
-The Berlin Stories|Christopher Isherwood|1946|207|witty,tender|escape,think|outsider,witness|Cabaret Berlin on the edge of the abyss, seen by a watchful Englishman.
-The Big Sleep|Raymond Chandler|1939|231|tense,witty|escape,laugh|storyteller,wit|Philip Marlowe, rain-slick LA and the best similes in crime fiction.
-The Blind Assassin|Margaret Atwood|2000|521|strange,epic|think,feel|visionary,storyteller|Two sisters, a car off a bridge, and a pulp sci-fi story folded inside.
-Blood Meridian|Cormac McCarthy|1985|351|dark,epic|unease|rebel,visionary|A scalp-hunting gang crosses the borderlands. Biblical and merciless.
-Brideshead Revisited|Evelyn Waugh|1945|351|tender,dreamy|feel,escape|wit,storyteller|Oxford, a crumbling great house and a family you can't stop loving.
-The Bridge of San Luis Rey|Thornton Wilder|1927|128|dreamy,tender|think,feel|storyteller,poet|A bridge collapses; a friar asks why these five, and why now.
-Call It Sleep|Henry Roth|1934|462|dark,tender|feel,unease|outsider,witness|A small boy's terror and wonder in immigrant New York.
-Catch-22|Joseph Heller|1961|453|witty,strange|laugh,rage|witness,wit|Bomber crews, mad logic, and the only sane response to war.
-The Catcher in the Rye|J.D. Salinger|1951|214|witty,tender|feel,rage|outsider,witness|Holden Caulfield's lost weekend in New York, phonies and all.
-A Clockwork Orange|Anthony Burgess|1962|192|dark,strange|unease,think|visionary,rebel|Alex and his droogs, ultraviolence, and the state that tries to fix him.
-The Confessions of Nat Turner|William Styron|1967|428|dark,epic|rage,think|witness,storyteller|The 1831 slave revolt imagined from inside its leader's mind.
-The Corrections|Jonathan Franzen|2001|568|witty,tender|laugh,feel|wit,storyteller|A Midwestern family and one last Christmas together. Painfully funny.
-The Crying of Lot 49|Thomas Pynchon|1966|152|strange,witty|think,laugh|rebel,visionary|A woman uncovers a secret postal conspiracy, or is quietly losing it.
-A Dance to the Music of Time|Anthony Powell|1951|3000|witty,epic|escape,think|wit,storyteller|Twelve volumes of English lives circling one another for fifty years.
-The Day of the Locust|Nathanael West|1939|185|dark,witty|unease,rage|wit,outsider|Hollywood's hangers-on, waiting for a fire that is sure to come.
-Death Comes for the Archbishop|Willa Cather|1927|297|dreamy,epic|escape,think|storyteller,poet|Two priests ride the vast New Mexico desert. Luminous and unhurried.
-A Death in the Family|James Agee|1957|339|tender,dreamy|feel|poet,witness|A father dies on the road home; a Knoxville family carries on.
-The Death of the Heart|Elizabeth Bowen|1938|418|tender,witty|feel,think|wit,outsider|An orphaned girl's diary unsettles a polished London household.
-Deliverance|James Dickey|1970|278|tense,dark|unease,escape|poet,storyteller|A canoe trip down a wild river goes horribly wrong.
-Dog Soldiers|Robert Stone|1974|342|tense,dark|unease,rage|witness,outsider|Heroin smuggled home from Vietnam, and everyone who wants it.
-Falconer|John Cheever|1977|211|dark,tender|think,feel|outsider,wit|A professor jailed for murder finds an unlikely grace.
-The French Lieutenant's Woman|John Fowles|1969|467|dreamy,strange|think,feel|rebel,storyteller|A Victorian romance whose author keeps stepping in to argue.
-The Golden Notebook|Doris Lessing|1962|635|strange,tender|think,rage|rebel,witness|A writer splits her life into four notebooks, then tries to join them.
-Go Tell It on the Mountain|James Baldwin|1953|226|dreamy,dark|feel,rage|witness,outsider|One Harlem Sunday, a boy's fourteenth birthday and a family's buried past.
-Gone with the Wind|Margaret Mitchell|1936|1037|epic,tense|escape,feel|storyteller|Scarlett O'Hara versus war, ruin and her own stubborn heart.
-The Grapes of Wrath|John Steinbeck|1939|464|epic,dark|rage,feel|witness,storyteller|The Joads head west from the Dust Bowl in search of a fair shake.
-Gravity's Rainbow|Thomas Pynchon|1973|776|strange,epic|think,laugh|rebel,visionary|V-2 rockets, paranoia and pratfalls in the ruins of wartime Europe.
-The Great Gatsby|F. Scott Fitzgerald|1925|180|dreamy,tender|feel,escape|poet,storyteller|A green light, champagne parties, and a man in love with a memory.
-A Handful of Dust|Evelyn Waugh|1934|308|witty,dark|laugh,unease|wit|A society marriage falls apart, and the ending haunts you for years.
-The Heart Is a Lonely Hunter|Carson McCullers|1940|359|tender,dreamy|feel|outsider,poet|A deaf man listens to a whole Southern town's loneliness.
-The Heart of the Matter|Graham Greene|1948|306|dark,tense|think,feel|outsider,witness|A colonial policeman in West Africa, ruined by his own pity.
-Herzog|Saul Bellow|1964|371|witty,strange|think,laugh|outsider,wit|A cuckolded professor writes unsent letters to everyone, living and dead.
-Housekeeping|Marilynne Robinson|1980|219|dreamy,tender|feel,think|poet|Two sisters, a drifting aunt and a lake that took their family.
-A House for Mr Biswas|V.S. Naipaul|1961|564|witty,epic|laugh,feel|outsider,storyteller|One man in Trinidad fights all his life for a house of his own.
-I, Claudius|Robert Graves|1934|468|epic,tense|escape,laugh|poet,storyteller|The stammering emperor's account of poison, plots and Rome's worst family.
-Infinite Jest|David Foster Wallace|1996|1079|strange,witty|think,laugh|rebel,visionary|A tennis academy, a rehab house and a film too entertaining to survive.
-Invisible Man|Ralph Ellison|1952|581|strange,epic|rage,think|witness,rebel|A young Black man moves through an America that refuses to see him.
-Light in August|William Faulkner|1932|507|dark,dreamy|unease,feel|rebel,outsider|A pregnant girl walks into a Mississippi town on the day of a killing.
-The Lion, the Witch and the Wardrobe|C.S. Lewis|1950|206|dreamy,epic|escape|visionary,storyteller|Through the fur coats and into Narnia, where it is always winter.
-Lolita|Vladimir Nabokov|1955|317|dark,witty|unease,think|rebel,outsider|Gorgeous prose from a monstrous narrator. Read it against him.
-Lord of the Flies|William Golding|1954|224|dark,tense|unease,think|witness,visionary|Schoolboys stranded on an island; civilisation lasts about a week.
-The Lord of the Rings|J.R.R. Tolkien|1954|1178|epic,dreamy|escape|visionary,storyteller|One ring, nine walkers and the long road east.
-Loving|Henry Green|1945|239|witty,tender|laugh,escape|rebel,wit|Servants run a wartime Irish castle while the gentry look away.
-Lucky Jim|Kingsley Amis|1954|251|witty|laugh|wit|A hapless lecturer, a disastrous lecture and the funniest hangover in print.
-The Man Who Loved Children|Christina Stead|1940|527|dark,witty|unease,feel|outsider,rebel|A chattering, monstrous father and the family he smothers.
-Midnight's Children|Salman Rushdie|1981|533|epic,strange|escape,laugh|visionary,storyteller|Born at the stroke of India's independence, with powers to match.
-Money|Martin Amis|1984|363|witty,dark|laugh,unease|wit|John Self, ad man of appetites, eating and drinking his way to ruin.
-The Moviegoer|Walker Percy|1961|241|dreamy,witty|think|outsider|A New Orleans stockbroker searches for meaning at the cinema.
-Mrs Dalloway|Virginia Woolf|1925|194|dreamy,tender|think,feel|rebel,poet|One June day in London, one party, and a whole life inside it.
-Naked Lunch|William S. Burroughs|1959|232|strange,dark|unease|rebel,outsider|A hallucinatory cut-up of addiction and control. Not for the faint.
-Native Son|Richard Wright|1940|504|tense,dark|rage,unease|witness|Bigger Thomas, a crime in Chicago and the society that made it.
-Neuromancer|William Gibson|1984|271|strange,tense|escape|visionary|A burnt-out hacker, one last job and the birth of cyberspace.
-Never Let Me Go|Kazuo Ishiguro|2005|288|tender,strange|feel,unease|visionary,outsider|Three friends from an English boarding school slowly learn what they are for.
-Nineteen Eighty-Four|George Orwell|1949|328|dark,tense|rage,unease|visionary,witness|Big Brother, the Thought Police and one man who wants to be free.
-On the Road|Jack Kerouac|1957|320|dreamy,epic|escape|rebel,witness|Sal and Dean, jazz and highways, the restless heart of a generation.
-One Flew Over the Cuckoo's Nest|Ken Kesey|1962|320|witty,dark|rage,laugh|rebel,witness|McMurphy takes on Nurse Ratched for the soul of the ward.
-The Painted Bird|Jerzy Kosinski|1965|234|dark|unease|outsider,witness|A boy wanders wartime villages where cruelty is everyday.
-Pale Fire|Vladimir Nabokov|1962|315|strange,witty|think,laugh|rebel|A poem, and a mad commentary that tells a completely different story.
-A Passage to India|E.M. Forster|1924|362|tense,dreamy|think|outsider,wit|An echo in a cave tears through British India's polite surface.
-Play It as It Lays|Joan Didion|1970|214|dark,dreamy|unease|witness,outsider|An actress drives the LA freeways to hold off the void.
-Portnoy's Complaint|Philip Roth|1969|274|witty|laugh|wit,rebel|One long, outrageous, hilarious confession on the analyst's couch.
-Possession|A.S. Byatt|1990|555|dreamy,tense|escape,think|storyteller,poet|Two scholars chase the secret love affair of two Victorian poets.
-The Power and the Glory|Graham Greene|1940|222|dark,tense|think,feel|outsider|A hunted whisky priest on the run in revolutionary Mexico.
-The Prime of Miss Jean Brodie|Muriel Spark|1961|128|witty,dark|laugh,think|wit|An Edinburgh schoolmistress and her chosen girls, the crème de la crème.
-Rabbit, Run|John Updike|1960|264|tender,dark|feel,unease|storyteller,poet|An ex-basketball star runs out on his wife and keeps on running.
-Ragtime|E.L. Doctorow|1975|270|epic,witty|escape,think|storyteller,visionary|Houdini, Henry Ford and one family collide in 1900s America.
-The Recognitions|William Gaddis|1955|956|strange,witty|think|rebel|A forger of Old Masters in a world where everything is counterfeit.
-Red Harvest|Dashiell Hammett|1929|216|tense,dark|escape,rage|witness,storyteller|A detective cleans up Poisonville by setting its gangs on each other.
-Revolutionary Road|Richard Yates|1961|337|dark,tender|feel,unease|wit,witness|A suburban couple's dream of Paris, and what it costs them.
-The Sheltering Sky|Paul Bowles|1949|342|dreamy,dark|unease,escape|outsider|Three Americans drift into the Sahara and are swallowed whole.
-Slaughterhouse-Five|Kurt Vonnegut|1969|275|strange,witty|laugh,rage|witness,visionary|Billy Pilgrim comes unstuck in time, from Dresden to Tralfamadore.
-Snow Crash|Neal Stephenson|1992|470|strange,tense|escape,laugh|visionary|A pizza-delivering hacker swordsman and a virus loose in the Metaverse.
-The Sot-Weed Factor|John Barth|1960|756|witty,epic|laugh,escape|rebel,wit|A virgin poet's bawdy misadventures in colonial Maryland.
-The Sound and the Fury|William Faulkner|1929|326|dark,strange|feel,unease|rebel,poet|A Southern family's fall, told in four very different voices.
-The Sportswriter|Richard Ford|1986|375|tender,dreamy|think,feel|storyteller,outsider|An Easter weekend with a divorced writer, quietly getting by.
-The Spy Who Came in from the Cold|John le Carré|1963|256|tense,dark|think,escape|witness|A burnt-out agent's last mission behind the Berlin Wall.
-The Sun Also Rises|Ernest Hemingway|1926|251|tender,dreamy|feel,escape|witness,rebel|Lost-generation friends, Paris cafés and the bulls of Pamplona.
-Their Eyes Were Watching God|Zora Neale Hurston|1937|219|tender,dreamy|feel|storyteller,poet|Janie Crawford's three marriages and her hard-won self.
-Things Fall Apart|Chinua Achebe|1958|209|epic,tender|think,feel|witness,storyteller|Okonkwo's pride, and the arrival of the missionaries in Igboland.
+const RAW=`Pride and Prejudice|Jane Austen|1813|432|witty,tender|laugh,feel|wit|Five sisters, one proud man, and the most famous first impression ever misjudged.
 To Kill a Mockingbird|Harper Lee|1960|281|tender,tense|feel,rage|storyteller|Scout, Atticus and a trial that shows a town its own face.
+The Great Gatsby|F. Scott Fitzgerald|1925|180|dreamy,tender|feel,escape|poet,storyteller|A green light, champagne parties, and a man in love with a memory.
+Madonna in a Fur Coat|Sabahattin Ali|1943|208|tender,dreamy|feel|outsider,poet|A shy Turkish clerk in 1920s Berlin falls for a painter and never recovers.
+One Hundred Years of Solitude|Gabriel García Márquez|1967|417|epic,strange|escape,feel|visionary,storyteller|Seven generations of the Buendías, in a town where miracles are ordinary.
+In Cold Blood|Truman Capote|1965|343|dark,tense|unease,think|witness|A Kansas family murdered, and the two drifters who did it. True crime's first classic.
+Wide Sargasso Sea|Jean Rhys|1966|171|dark,dreamy|unease,feel|outsider|The first Mrs Rochester's story, from Jamaica to the attic.
+Brave New World|Aldous Huxley|1932|268|strange,witty|think,unease|visionary,wit|Test-tube babies, happy pills, and a future where nobody is allowed to be sad.
+I Capture the Castle|Dodie Smith|1948|343|tender,witty|laugh,feel|storyteller|Cassandra chronicles her eccentric, penniless family from a crumbling castle.
+Jane Eyre|Charlotte Brontë|1847|532|dark,tender|feel,escape|rebel,storyteller|A plain governess, a brooding master and a secret in the attic.
+Crime and Punishment|Fyodor Dostoevsky|1866|551|dark,tense|think,unease|outsider,witness|A broke student commits murder, then lets his conscience take him apart.
+The Turn of the Screw|Henry James|1898|121|dark,tense|unease|outsider,storyteller|A governess, two strange children, and ghosts that may or may not be there.
+The Secret History|Donna Tartt|1992|559|dark,tense|unease,escape|storyteller|Elite classics students commit a murder. You learn who on page one.
+The Call of the Wild|Jack London|1903|128|epic,tense|escape|witness,storyteller|A stolen dog hauls sleds through the Klondike and answers the wild.
+Persuasion|Jane Austen|1818|249|tender,witty|feel|wit|A second chance at the love she was talked out of eight years before.
+Les Misérables|Victor Hugo|1862|1463|epic,tender|feel,rage|storyteller,rebel|An ex-convict, a relentless policeman and Paris on the barricades.
+Moby-Dick|Herman Melville|1851|635|epic,strange|escape,think|rebel,witness|Captain Ahab hunts the white whale across every ocean, and every genre.
 To the Lighthouse|Virginia Woolf|1927|209|dreamy,tender|think,feel|rebel,poet|A family's summer house, a trip postponed, and time passing.
+The Death of the Heart|Elizabeth Bowen|1938|418|tender,witty|feel,think|wit,outsider|An orphaned girl's diary unsettles a polished London household.
+Frankenstein|Mary Shelley|1818|280|dark,strange|unease,think|visionary|A scientist builds a man, then abandons him. The creature has opinions.
+The Master and Margarita|Mikhail Bulgakov|1966|384|strange,witty|laugh,escape|visionary,rebel|The Devil visits Soviet Moscow, with a giant talking cat in tow.
+The Go-Between|L.P. Hartley|1953|281|tender,dreamy|feel|storyteller|A boy carries secret letters one hot Norfolk summer. The past is a foreign country.
+The Iliad|Homer|8th century BC|683|epic,dark|escape,rage|poet,storyteller|Achilles' rage and the bloody last weeks of the siege of Troy.
+One Flew Over the Cuckoo's Nest|Ken Kesey|1962|320|witty,dark|rage,laugh|rebel,witness|McMurphy takes on Nurse Ratched for the soul of the ward.
+Nineteen Eighty-Four|George Orwell|1949|328|dark,tense|rage,unease|visionary,witness|Big Brother, the Thought Police and one man who wants to be free.
+The Catcher in the Rye|J.D. Salinger|1951|214|witty,tender|feel,rage|outsider,witness|Holden Caulfield's lost weekend in New York, phonies and all.
+Beloved|Toni Morrison|1987|324|dark,dreamy|feel,unease|witness,poet|A house haunted by the child a mother would not let slavery take.
+The Code of the Woosters|P.G. Wodehouse|1938|240|witty|laugh,escape|wit|Bertie Wooster, a silver cow-creamer, and Jeeves to sort it all out.
+Dracula|Bram Stoker|1897|418|dark,tense|unease,escape|storyteller|Letters and diaries tracking a count from Transylvania to Whitby.
+The Outsiders|S.E. Hinton|1967|192|tender,tense|feel,rage|outsider|Greasers against Socs, and a boy who still watches sunsets. Stay gold.
+The Chrysalids|John Wyndham|1955|200|strange,tense|unease,think|visionary|Long after the bomb, children who are different must hide or be found.
+War and Peace|Leo Tolstoy|1867|1225|epic,tender|escape,think|storyteller,witness|Napoleon invades Russia, and five families love and lose through it all.
+Great Expectations|Charles Dickens|1860|544|dark,tender|feel,escape|storyteller|Orphan Pip, a mystery benefactor and Miss Havisham's stopped clocks.
+Another Country|James Baldwin|1962|436|dark,tender|feel,rage|witness,outsider|Friends and lovers in Greenwich Village, after a jazz drummer's suicide.
+Catch-22|Joseph Heller|1961|453|witty,strange|laugh,rage|witness,wit|Bomber crews, mad logic, and the only sane response to war.
+The Age of Innocence|Edith Wharton|1920|336|tender,witty|feel,think|wit|A New York gentleman, his proper fiancée, and the countess he truly loves.
+Things Fall Apart|Chinua Achebe|1958|209|epic,tender|think,feel|witness,storyteller|Okonkwo's pride, and the arrival of the missionaries in Igboland.
+Middlemarch|George Eliot|1871|880|epic,tender|think,feel|wit,storyteller|A whole English town, and Dorothea's hope of doing some good in it.
+Rebecca|Daphne du Maurier|1938|410|dark,tense|unease,escape|storyteller|Last night I dreamt I went to Manderley again. The dead wife is everywhere.
+Tess of the d'Urbervilles|Thomas Hardy|1891|518|dark,tender|feel,rage|poet,witness|A milkmaid wronged by every man and every rule of Victorian England.
+Vanity Fair|William Makepeace Thackeray|1847|912|witty,epic|laugh,escape|wit|Becky Sharp climbs society by any means, and you'll root for her.
+Brideshead Revisited|Evelyn Waugh|1945|351|tender,dreamy|feel,escape|wit,storyteller|Oxford, a crumbling great house and a family you can't stop loving.
+Madame Bovary|Gustave Flaubert|1857|329|tender,dark|feel,unease|rebel,wit|A doctor's wife reads too many romances and tries to live one.
+The Mill on the Floss|George Eliot|1860|560|tender,dark|feel|storyteller|Maggie Tulliver and her brother, bound together by love and the river.
+Barchester Towers|Anthony Trollope|1857|512|witty|laugh|wit|Church politics in a cathedral town, sharper than any thriller.
+Lady Chatterley's Lover|D.H. Lawrence|1928|329|tender,dreamy|feel,rage|rebel|An aristocrat's wife and the gamekeeper. Banned in Britain for thirty years.
+The Count of Monte Cristo|Alexandre Dumas|1844|1276|epic,tense|escape|storyteller|Wrongly jailed, a sailor escapes, finds a fortune and plots his revenge.
+The Grapes of Wrath|John Steinbeck|1939|464|epic,dark|rage,feel|witness,storyteller|The Joads head west from the Dust Bowl in search of a fair shake.
+Ulysses|James Joyce|1922|730|strange,witty|think,laugh|rebel|One Dublin day, 16 June 1904, told in every style the language can manage.
+East of Eden|John Steinbeck|1952|601|epic,dark|feel,think|storyteller|Two families in California's Salinas Valley live out Cain and Abel.
+The Lord of the Rings|J.R.R. Tolkien|1954|1178|epic,dreamy|escape|visionary,storyteller|One ring, nine walkers and the long road east.
+The Brothers Karamazov|Fyodor Dostoevsky|1880|796|dark,epic|think,feel|outsider|A father murdered, three brothers, and every question about God.
+Buddenbrooks|Thomas Mann|1901|731|epic,tender|think,feel|storyteller,wit|Four generations of a Lübeck merchant family, rising, then fading.
+Lolita|Vladimir Nabokov|1955|317|dark,witty|unease,think|rebel,outsider|Gorgeous prose from a monstrous narrator. Read it against him.
+Scoop|Evelyn Waugh|1938|224|witty|laugh|wit|A nature columnist is sent by mistake to cover a war. Fleet Street skewered.
+Love in a Cold Climate|Nancy Mitford|1949|256|witty,tender|laugh,escape|wit|Aristocratic misbehaviour in English country houses, told with glee.
+A Tale of Two Cities|Charles Dickens|1859|489|epic,tense|feel,escape|storyteller|London, Paris and the guillotine. It was the best of times.
+The Diary of a Nobody|George and Weedon Grossmith|1892|224|witty,tender|laugh|wit|Mr Pooter solemnly records his suburban triumphs and indignities.
+Anna Karenina|Leo Tolstoy|1878|864|tender,dark|feel,think|storyteller|A married woman's passion for an officer, against the whole of society.
+The Betrothed|Alessandro Manzoni|1827|720|epic,tense|escape,feel|storyteller|Two young lovers in 1620s Lombardy, kept apart by a tyrant and the plague.
+Orlando|Virginia Woolf|1928|333|strange,dreamy|escape,laugh|rebel,poet|A poet lives four centuries and wakes up one morning a woman.
+Atlas Shrugged|Ayn Rand|1957|1168|epic,tense|think,rage|visionary|The world's industrialists go on strike. Loved and argued over in equal measure.
+The Time Machine|H.G. Wells|1895|118|strange,tense|escape,think|visionary|A Victorian inventor travels to the year 802,701 and finds humanity split in two.
+The Art of War|Sun Tzu|5th century BC|100|epic|think|witness|Thirteen short chapters on strategy, still quoted in boardrooms.
+The Forsyte Saga|John Galsworthy|1922|872|epic,tender|escape,feel|wit,storyteller|A wealthy London family, its property and one unhappy marriage, across decades.
+Travels with Charley|John Steinbeck|1962|288|tender,witty|escape,think|witness|Steinbeck and his poodle drive across America to find it again.
 Tropic of Cancer|Henry Miller|1934|318|strange,witty|rage,escape|rebel,outsider|Broke and joyous in 1930s Paris; once banned, still raw.
-Ubik|Philip K. Dick|1969|202|strange,tense|unease,laugh|visionary|Reality is decaying, and only a spray can might save it.
-Under the Net|Iris Murdoch|1954|286|witty,strange|laugh,think|wit,storyteller|A broke London translator in a farce of philosophy, dogs and love.
-Under the Volcano|Malcolm Lowry|1947|376|dark,dreamy|unease,feel|outsider,poet|A British consul drinks through the Day of the Dead in Mexico.
-Watchmen|Alan Moore & Dave Gibbons|1986|416|dark,tense|think,unease|visionary,rebel|Retired heroes, a murdered comedian and a doomsday clock ticking.
-White Noise|Don DeLillo|1985|326|witty,strange|laugh,unease|wit,visionary|A professor of Hitler Studies, a toxic cloud and the fear of death.
-White Teeth|Zadie Smith|2000|448|witty,epic|laugh,feel|storyteller,wit|Two wartime friends and their families in North London.
-Wide Sargasso Sea|Jean Rhys|1966|171|dark,dreamy|unease,feel|outsider|The first Mrs Rochester's story, from Jamaica to the attic.`;
+Don Quixote|Miguel de Cervantes|1605|1000|witty,epic|laugh,escape|rebel,storyteller|An old man reads too many romances and rides out to be a knight.
+Staying On|Paul Scott|1977|256|tender,witty|feel,laugh|wit|An elderly British couple who stayed in India after everyone else went home.
+The Quiet American|Graham Greene|1955|180|tense,dark|think,rage|witness,outsider|A jaded reporter, an idealistic American and a woman in 1950s Saigon.
+Wuthering Heights|Emily Brontë|1847|416|dark,dreamy|feel,unease|poet,outsider|Heathcliff and Cathy, wild moors and a love that turns to ruin.
+Perfume|Patrick Süskind|1985|263|dark,strange|unease|visionary,outsider|A man born with no scent of his own will kill to make the perfect one.
+The Adventures of Huckleberry Finn|Mark Twain|1884|366|witty,epic|escape,laugh|storyteller,witness|Huck and Jim raft down the Mississippi, away from a world gone wrong.
+Of Human Bondage|W. Somerset Maugham|1915|684|tender,epic|feel,think|storyteller|Philip, born with a club foot, searches for art, love and a purpose.
+Bleak House|Charles Dickens|1853|1017|dark,epic|rage,escape|storyteller,witness|A lawsuit that never ends, London fog, a mystery and a murder.
+Sense and Sensibility|Jane Austen|1811|409|witty,tender|feel,laugh|wit|Two sisters, one sensible, one romantic, and both heartbroken.
+The Picture of Dorian Gray|Oscar Wilde|1891|254|dark,witty|unease,laugh|wit,rebel|He stays forever young while his portrait in the attic rots.
+A Christmas Carol|Charles Dickens|1843|104|tender,dark|feel|storyteller|Scrooge, three ghosts and one night to change.
+Silas Marner|George Eliot|1861|183|tender|feel|storyteller|A miser loses his gold and finds a child asleep by his hearth.
+Mrs Dalloway|Virginia Woolf|1925|194|dreamy,tender|think,feel|rebel,poet|One June day in London, one party, and a whole life inside it.
+Little Women|Louisa May Alcott|1868|449|tender,witty|feel,laugh|storyteller|Meg, Jo, Beth and Amy grow up in Civil War New England.
+The Sea, the Sea|Iris Murdoch|1978|502|strange,witty|think,unease|wit,storyteller|A retired theatre director by the sea grows obsessed with his first love.
+David Copperfield|Charles Dickens|1849|882|epic,tender|feel,laugh|storyteller|Micawber, Uriah Heep and growing up: Dickens's own favourite.
+The Castle|Franz Kafka|1926|352|strange,dark|unease,think|rebel,outsider|A land surveyor tries, endlessly, to reach the officials who sent for him.
+I, Claudius|Robert Graves|1934|468|epic,tense|escape,laugh|poet,storyteller|The stammering emperor's account of poison, plots and Rome's worst family.
+I Know Why the Caged Bird Sings|Maya Angelou|1969|289|tender,dreamy|feel,rage|witness,poet|Angelou's own childhood in Arkansas, and how she found her voice.
+A Confederacy of Dunces|John Kennedy Toole|1980|405|witty,strange|laugh|outsider,wit|Ignatius J. Reilly lumbers through New Orleans, appalled by everything.
+The Razor's Edge|W. Somerset Maugham|1944|314|tender,dreamy|think|storyteller,witness|A war veteran turns his back on money to look for meaning in India.
+Lark Rise to Candleford|Flora Thompson|1939|560|tender,dreamy|escape,feel|witness|A hamlet and a market town in 1880s Oxfordshire, remembered in loving detail.
+The Return of the Native|Thomas Hardy|1878|412|dark,dreamy|feel|poet|Restless Eustacia longs to escape the brooding Egdon Heath.
+A Portrait of the Artist as a Young Man|James Joyce|1916|299|dreamy,tender|think|rebel,poet|Stephen Dedalus grows up in Dublin and resolves to become an artist.
+Heart of Darkness|Joseph Conrad|1902|96|dark,tense|unease,think|witness,outsider|A journey up the Congo River towards the mysterious Mr Kurtz.
+North and South|Elizabeth Gaskell|1854|521|tender,tense|feel,rage|witness|A southern rector's daughter clashes with a northern mill owner.
+The Handmaid's Tale|Margaret Atwood|1985|311|dark,tense|rage,unease|visionary|In Gilead, Offred's only purpose is to bear children for the powerful.
+Giovanni's Room|James Baldwin|1956|169|tender,dark|feel|outsider,witness|An American in Paris, his fiancée away, falls for an Italian barman.
+The Godfather|Mario Puzo|1969|448|tense,epic|escape|storyteller|The Corleone family, and the son who never wanted to join the business.
+The Woman in White|Wilkie Collins|1860|720|tense,dark|escape,unease|storyteller|A ghostly woman on a moonlit road opens a tangled conspiracy.
+One Day in the Life of Ivan Denisovich|Aleksandr Solzhenitsyn|1962|182|tender,dark|think,rage|witness|One ordinary day in a Soviet labour camp, told plainly.
+White Nights|Fyodor Dostoevsky|1848|80|tender,dreamy|feel|outsider|A lonely dreamer meets a girl on four St Petersburg nights.
+Hard Times|Charles Dickens|1854|318|witty,dark|rage,think|wit,storyteller|Facts, facts, facts: a mill town with no room for imagination.`;
 const slug=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const lenOf=p=>p<250?'short':p<=450?'medium':'long';
-const BOOKS=RAW.split('\n').map(l=>{const [t,a,y,p,v,m,au,pitch]=l.split('|');return{t,a,y:+y,p:+p,v:v.split(','),m:m.split(','),au:au.split(','),pitch,len:lenOf(+p),id:'book-'+slug(t)}});
+const BOOKS=RAW.split('\n').map(l=>{const [t,a,y,p,v,m,au,pitch]=l.split('|');return{t,a,y,p:+p,v:v.split(','),m:m.split(','),au:au.split(','),pitch,len:lenOf(+p),id:'book-'+slug(t)}});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ---------- questions ---------- */
@@ -372,7 +372,7 @@ function renderR(){
   if(a){const r=rank(a);main=r.find(x=>x.b.id===state.shown)||r[0];alts=r.filter(x=>x!==main).slice(0,3)}
   else{const b=BOOKS.find(x=>x.id===state.shown)||BOOKS[0];main={b,s:0,hit:{}};const tmp={vibe:b.v[0],len:b.len,mood:b.m[0],au:b.au[0]};alts=rank(tmp).filter(x=>x.b!==b).slice(0,3)}
   const b=main.b,[c1,c2]=PAL[b.v[0]];
-  const pages=b.p>=3000?'about 3,000 pages (12 volumes)':`about ${b.p} pages`;
+  const pages=`about ${b.p.toLocaleString('en-GB')} pages`;
   quiz.innerHTML=`<div class="fade res">
     <div class="cover" style="--c1:${c1};--c2:${c2}"><small>The Glen Reading Room</small><div class="plate"><h3>${esc(b.t)}</h3><p>${esc(b.a)}</p></div><small>${b.y}</small></div>
     <div>
