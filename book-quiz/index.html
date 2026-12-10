@@ -46,7 +46,7 @@ a{color:inherit}
 .intro{position:relative;max-width:1240px;margin:0 auto;padding:clamp(12px,3vw,40px) max(5vw,16px) 0}
 .intro h1{font-size:clamp(38px,6vw,68px);max-width:13em}
 .intro p{font-size:clamp(16px,1.6vw,18px);max-width:36em;margin:14px 0 0;color:var(--soft)}
-.land{position:relative;display:block;width:100%;height:clamp(230px,30vw,430px);margin-top:-10px}
+.land{position:relative;display:block;width:100%;height:max(240px,28.5vw);margin-top:-10px}
 .far{fill:var(--far)}.far2{fill:var(--far2)}.mid{fill:var(--mid)}.mid2{fill:var(--mid2)}.near{fill:var(--bg)}
 .loch{fill:var(--loch)}.stone{fill:var(--stone)}.sun{fill:var(--sun)}.cl{fill:var(--cloud)}
 .sw{transform-box:fill-box;transform-origin:50% 100%;animation:sway var(--d,5s) ease-in-out infinite alternate}
@@ -140,7 +140,7 @@ footer svg{display:block;width:100%;height:120px;margin-top:-1px;background:var(
     <h1>Which of the hundred classics is yours?</h1>
     <p>Tell us the vibe you're after, how long you've got, your mood and the sort of writer you fancy. We'll walk the glen and bring back one book from a hundred classics worth reading.</p>
   </div>
-  <svg class="land" viewBox="0 220 1440 380" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <svg class="land" viewBox="0 190 1440 410" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
     <defs id="defs"></defs>
     <path class="far" d="M0 350C90 300 150 290 230 318C300 278 360 232 440 268C520 300 580 288 650 318C740 258 820 205 900 232C980 258 1040 282 1100 262C1180 232 1260 268 1340 298C1390 310 1420 318 1440 316V600H0Z"/>
     <ellipse class="cl mist" cx="700" cy="345" rx="620" ry="22" opacity=".45"/>
@@ -433,8 +433,8 @@ document.getElementById('defs').innerHTML=Object.entries(F).map(([k,f])=>`<g id=
 const pick=()=>{const r=rnd();return r<.3?'heather':r<.45?'thistle':r<.6?'bluebell':r<.72?'daisy':r<.8?'gorse':'grass'};
 function sprigs(n,x0,x1,y0,y1,s0,s1){const a=[];for(let i=0;i<n;i++){const y=y0+rnd()*(y1-y0),t=(y-y0)/((y1-y0)||1);a.push({x:x0+rnd()*(x1-x0),y,s:s0+(s1-s0)*t*(0.8+rnd()*.4),k:pick()})}
   return a.sort((p,q)=>p.y-q.y).map(p=>`<g transform="translate(${p.x.toFixed(0)} ${p.y.toFixed(0)}) scale(${p.s.toFixed(2)})"><g class="sw" style="--d:${(3.5+rnd()*3).toFixed(1)}s;animation-delay:-${(rnd()*5).toFixed(1)}s"><use href="#f-${p.k}"/></g></g>`).join('')}
-document.getElementById('fore').innerHTML=sprigs(95,-30,1470,566,604,.55,1.05);
-document.getElementById('foot').innerHTML=sprigs(70,-30,1470,96,124,.45,.8);
+document.getElementById('fore').innerHTML=sprigs(95,-30,1470,560,594,.55,1.0);
+document.getElementById('foot').innerHTML=sprigs(70,-30,1470,92,116,.45,.75);
 document.getElementById('moor').innerHTML=[[180,436,70],[460,452,50],[700,444,60],[980,432,48],[1270,452,66]].map(([x,y,w])=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="7" fill="${C.heath2}" opacity=".8"/>`).join('');
 document.getElementById('sheep').innerHTML=[[520,458,1],[548,464,.9],[880,440,.8],[1180,462,1]].map(([x,y,s])=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-5 0v5M4 0v5" stroke="#2a2a2a" stroke-width="1.6"/><ellipse cx="0" cy="-3" rx="9" ry="6" fill="#f6f4ee"/><circle cx="-4" cy="-6" r="4" fill="#f6f4ee"/><circle cx="4" cy="-6" r="4" fill="#f6f4ee"/><ellipse cx="10" cy="-5" rx="3.2" ry="2.6" fill="#2a2a2a"/></g>`).join('');
 document.getElementById('clouds').innerHTML=[[60,90,1,140],[300,170,.7,110],[700,70,.9,160],[1000,200,.6,95],[1300,110,.8,130]].map(([x,y,s,d],i)=>`<g class="drift" style="--d:${d}s;animation-delay:-${i*24}s"><g transform="translate(${x} ${y}) scale(${s})" class="cl" opacity=".9"><ellipse cx="0" cy="0" rx="70" ry="20"/><ellipse cx="-24" cy="-14" rx="30" ry="22"/><ellipse cx="18" cy="-20" rx="36" ry="28"/></g></g>`).join('');
